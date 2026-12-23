@@ -330,7 +330,12 @@ async function enterRoom(open) {
       playing: 'Esa partida ya empezó. Entra cuando termine.',
       full: 'Esa partida ya está llena.',
       away: 'Quien creó la partida no contesta. Pídele que abra el juego y vuelve a intentar.',
-    }[error.message] ?? 'No se pudo conectar. Revisa tu internet e intenta otra vez.');
+    }[error.message] ?? 'No se pudo conectar. Recarga la página, o cambia entre wifi y datos, e intenta otra vez.');
+    if (!['missing', 'playing', 'full', 'away'].includes(error.message)) {
+      const detail = document.createElement('small');
+      detail.textContent = `Detalle: ${error.detail ?? `${error.name}: ${error.message}`}`;
+      $('error-text').append(detail);
+    }
   }
 }
 

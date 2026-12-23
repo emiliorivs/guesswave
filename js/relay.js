@@ -1,9 +1,17 @@
 // Cliente mínimo de MQTT 3.1.1 por WebSocket: publicar, suscribirse y reconectarse solo.
-// Se usan dos servicios públicos y gratuitos a la vez; basta con que uno funcione.
-const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+// Se usan tres servicios públicos y gratuitos a la vez; basta con que uno funcione.
+// shiftr.io va por el puerto normal (443), porque algunas redes de celular bloquean los otros.
+// Su usuario y clave, public/public, son los que publica para que cualquiera lo use.
+export const BROKERS = [
+  { name: 'shiftr', url: 'wss://public.cloud.shiftr.io', user: 'public', pass: 'public' },
+  { name: 'emqx', url: 'wss://broker.emqx.io:8084/mqtt' },
+  { name: 'hivemq', url: 'wss://broker.hivemq.com:8884/mqtt' },
+];
 const CHECK = 5000, STALE = 13000, RETRY = 1500;
 
 const encoder = new TextEncoder(), decoder = new TextDecoder();
+// Sin crypto.randomUUID, que falta en iPhones viejos.
+export const randomId = () => Array.from(crypto.getRandomValues(new Uint8Array(9)), n => n.toString(16).padStart(2, '0')).join('');
 const text = value => {
   const bytes = encoder.encode(value);
   return [bytes.length >> 8, bytes.length & 255, ...bytes];
@@ -51,13 +59,14 @@ export function reader(onPacket) {
 
 class Link {
   up = false;
+  status = 'sin respuesta';
   #closed = false;
   #socket = null;
   #heard = 0;
   #retry = null;
 
-  constructor(url, owner) {
-    this.url = url;
+  constructor(broker, owner) {
+    this.broker = broker;
     this.owner = owner;
     this.#open();
     this.timer = setInterval(() => this.#check(), CHECK);
@@ -68,25 +77,31 @@ class Link {
     clearTimeout(this.#retry);
     this.#heard = Date.now();
     let socket;
-    try { socket = new WebSocket(this.url, 'mqtt'); } catch { return this.#again(); }
+    try { socket = new WebSocket(this.broker.url, 'mqtt'); } catch (error) { this.status = error.name; return this.#again(); }
     this.#socket = socket;
     socket.binaryType = 'arraybuffer';
     const read = reader(p => {
       if (p.type === 2) {
-        if (p.body[1] !== 0) return socket.close();
+        if (p.body[1] !== 0) { this.status = `rechazado ${p.body[1]}`; return socket.close(); }
         // Suscripción a todos los temas, con calidad 0
         socket.send(packet(0x82, [0, 1, ...this.owner.topics.flatMap(t => [...text(t), 0])]));
       } else if (p.type === 9) {
         this.up = true;
+        this.status = 'bien';
         this.owner.onUp(this);
       } else if (p.type === 3) this.owner.onPayload(p.topic, p.payload);
     });
     socket.onopen = () => {
-      const id = `gw${crypto.randomUUID().replaceAll('-', '').slice(0, 18)}`;
-      socket.send(packet(0x10, [...text('MQTT'), 4, 2, 0, 30, ...text(id)]));
+      this.status = 'abierto sin respuesta';
+      const { user, pass } = this.broker, login = user ? [...text(user), ...text(pass)] : [];
+      socket.send(packet(0x10, [...text('MQTT'), 4, user ? 0xc2 : 2, 0, 30, ...text(`gw${randomId()}`), ...login]));
     };
     socket.onmessage = event => { this.#heard = Date.now(); read(new Uint8Array(event.data)); };
-    socket.onclose = () => { if (this.#socket === socket) this.#again(); };
+    socket.onclose = event => {
+      if (this.#socket !== socket) return;
+      if (!this.status.startsWith('rechazado')) this.status = `cerrado ${event.code}`;
+      this.#again();
+    };
     socket.onerror = () => {};
   }
 
@@ -127,7 +142,7 @@ export class Relay {
     this.topics = topics;
     this.onMessage = onMessage;
     this.ready = new Promise(resolve => { this.#ready = resolve; });
-    this.links = brokers.map(url => new Link(url, this));
+    this.links = brokers.map(broker => new Link(broker, this));
   }
 
   onUp(link) {
@@ -153,6 +168,9 @@ export class Relay {
     else this.#retained.set(topic, payload);
     this.links.forEach(link => link.send(publishPacket(topic, payload, true)));
   }
+
+  // Para saber qué falló en el aparato de otra persona.
+  get report() { return this.links.map(link => `${link.broker.name}: ${link.status}`).join(' · '); }
 
   close() { this.links.forEach(link => link.close()); }
 }

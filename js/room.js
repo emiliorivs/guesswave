@@ -1,20 +1,20 @@
 // Une a los jugadores de una partida. Quien la crea hace de servidor (host.js) y los mensajes
 // viajan por relay.js. Como un mensaje se puede perder, los avisos importantes se repiten.
 import { Host } from './host.js';
-import { Relay } from './relay.js';
+import { Relay, randomId } from './relay.js';
 
 const ROOT = 'guesswave/2/';
 const LETTERS = 'BCDFGHJKLMNPQRSTVWXZ'; // sin vocales, para no formar palabras
 const CODE_LENGTH = 5;
 const BEAT = 2500, SILENCE = 60000; // un minuto, por si alguien cambia de app un momento
-const CONNECT = 12000, FIND = 6000, AWAY = 90000, OLD = 3 * 60 * 60 * 1000;
+const CONNECT = 20000, FIND = 6000, AWAY = 90000, OLD = 3 * 60 * 60 * 1000;
 
 export const cleanCode = text => text.toUpperCase().replace(/[^A-Z]/g, '').slice(0, CODE_LENGTH);
 const newCode = () => Array.from(crypto.getRandomValues(new Uint32Array(CODE_LENGTH)), n => LETTERS[n % LETTERS.length]).join('');
 const topicsOf = code => ({ toHost: `${ROOT}${code}/host`, toAll: `${ROOT}${code}/all`, room: `${ROOT}${code}/room` });
 
 const connected = relay => new Promise((resolve, reject) => {
-  const timer = setTimeout(() => reject(new Error('network')), CONNECT);
+  const timer = setTimeout(() => reject(Object.assign(new Error('network'), { detail: relay.report })), CONNECT);
   relay.ready.then(() => { clearTimeout(timer); resolve(); });
 });
 
@@ -92,7 +92,7 @@ export async function createRoom(name, onMessage) {
 
 // onWaiting avisa que la partida existe pero quien la creó no contesta todavía.
 export async function joinRoom(code, name, onMessage, onWaiting = () => {}) {
-  const me = crypto.randomUUID(), topics = topicsOf(code);
+  const me = randomId(), topics = topicsOf(code);
   let seen = Date.now(), newest = 0, exists = false, answer = null, over = false, stop = () => {};
   let reports = []; // lo último que hizo este jugador; se repite por si se perdió
   const done = new Set(); // etapas ya entregadas

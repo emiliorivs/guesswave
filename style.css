@@ -140,3 +140,4 @@ tr.mine td { background:var(--sun); color:var(--ink); }
   [data-typing] #clock, [data-typing] #sound { top:76px; }
   #options { max-height:14rem; }
 }
+#error-text small { display:block; margin-top:.75rem; font-size:.85rem; opacity:.8; }

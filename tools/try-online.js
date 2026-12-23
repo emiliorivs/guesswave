@@ -1,5 +1,10 @@
 // Juega una partida entre dos jugadores por los servicios reales: node tools/try-online.js
 import { createRoom, joinRoom } from '../js/room.js';
+import { BROKERS } from '../js/relay.js';
+
+// Con un nombre (shiftr, emqx, hivemq) prueba solo ese servicio.
+const only = process.argv[2];
+if (only) BROKERS.splice(0, BROKERS.length, ...BROKERS.filter(b => b.name === only));
 
 const bot = points => {
   const me = { log: [], room: null };
