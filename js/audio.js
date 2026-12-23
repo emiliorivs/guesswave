@@ -1,8 +1,21 @@
 import { COUNTRY } from './config.js';
 
 const RATE = 30; // muestras de volumen por segundo
-let ctx;
-const context = () => (ctx ??= new AudioContext());
+let ctx, master, volume = 1;
+function context() {
+  if (!ctx) {
+    ctx = new AudioContext();
+    master = ctx.createGain();
+    master.gain.value = volume;
+    master.connect(ctx.destination);
+  }
+  return ctx;
+}
+
+export function setVolume(value) {
+  volume = value;
+  master?.gain.setTargetAtTime(value, ctx.currentTime, 0.02);
+}
 
 export async function pickSongs(count) {
   const res = await fetch('songs.json');
@@ -72,7 +85,7 @@ export async function play(clip, seconds, onEnd) {
   await ac.resume();
   const source = ac.createBufferSource(), gain = ac.createGain();
   source.buffer = clip.buffer;
-  source.connect(gain).connect(ac.destination);
+  source.connect(gain).connect(master);
   source.onended = onEnd;
   const began = ac.currentTime;
   source.start(began, 0, seconds);

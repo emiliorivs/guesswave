@@ -23,20 +23,32 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
     </button>
     <span id="clock" hidden></span>
+    <div id="sound">
+      <button id="mute" type="button" aria-label="Silenciar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9z"/><path class="waves" d="M15 8.5a5 5 0 0 1 0 7M17.5 5.5a9 9 0 0 1 0 13"/><path class="cross" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+      </button>
+      <input id="volume" type="range" min="0" max="100" step="1" aria-label="Volumen">
+    </div>
   </section>
 
   <section id="panel">
     <form id="start" data-view="menu">
-      <p>Tienes 20 segundos para escribir el título y el artista antes de chocar con el iceberg. Si te equivocas, te come el tiburón. No hay pausa.</p>
+      <p>Tienes 20 segundos para buscar la canción y elegirla antes de chocar con el iceberg. Si eliges otra, te come el tiburón. No hay pausa.</p>
       <label>Tu nombre <input id="name" maxlength="16" required autocomplete="nickname"></label>
       <p class="actions"><button>Zarpar</button>
       <button type="button" id="show-board" class="quiet">Ver leaderboard</button></p>
     </form>
 
     <form id="guess" data-view="round" autocomplete="off">
-      <label>Canción <input id="guess-title" required autocapitalize="off" spellcheck="false"></label>
-      <label>Artista <input id="guess-artist" required autocapitalize="off" spellcheck="false"></label>
-      <button>Adivinar</button>
+      <div id="searchbar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+        <input id="search" type="text" role="combobox" aria-label="Busca la canción o el artista" aria-expanded="false" aria-controls="options" aria-autocomplete="list" placeholder="Canción o artista" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
+        <button id="clear-search" type="button" aria-label="Borrar búsqueda" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+        <ul id="options" role="listbox" aria-label="Canciones" hidden></ul>
+        <p id="no-options" hidden>No hay canciones con ese nombre. Prueba con el artista.</p>
+      </div>
       <p id="round-note" role="status"></p>
     </form>
 

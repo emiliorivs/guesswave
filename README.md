@@ -35,7 +35,7 @@ Los movimientos (saltar, hundirse, morder) están en `js/scene.js`.
 ## Ajustes
 
 - Tiempo por canción, canciones por partida y puntos: `js/config.js`.
-- Canciones: edita `tools/songs.txt` y corre `npm run songs`.
+- Canciones: edita `tools/songs.txt` y corre `npm run songs`. También rehace `catalog.json`, las opciones del buscador.
 
 ## Límites actuales
 

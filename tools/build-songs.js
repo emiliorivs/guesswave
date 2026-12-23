@@ -1,9 +1,11 @@
 // Busca en iTunes cada canción de tools/songs.txt y escribe songs.json.
-// Formato por línea: Título | Artista | alias del título, separados por ; | alias del artista
+// Formato por línea: Título | Artista | alias del título para el buscador, separados por ; | alias del artista
 import { readFile, writeFile } from 'node:fs/promises';
-import { normalize } from '../js/match.js';
+import { fold } from '../js/search.js';
 import { COUNTRY } from '../js/config.js';
 
+// Sin paréntesis, versiones ni artículo inicial
+const normalize = text => fold(text.replace(/[([].*?[)\]]/g, ' ').replace(/\s-\s.*$/, '')).replace(/^(the|el|la|los|las) (?=.)/, '');
 const here = name => new URL(name, import.meta.url);
 const lines = (await readFile(here('songs.txt'), 'utf8')).split(/\r?\n/).filter(l => l.trim());
 const split = text => (text ?? '').split(';').map(s => s.trim()).filter(Boolean);

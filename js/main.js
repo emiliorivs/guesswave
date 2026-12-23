@@ -1,6 +1,7 @@
 import { SECONDS_PER_SONG, SONGS_PER_GAME } from './config.js';
 import { pickSongs, loadClip, play } from './audio.js';
-import { isCorrect } from './match.js';
+import { picker, loadCatalog, enable } from './picker.js';
+import './volume.js';
 import { pointsFor } from './score.js';
 import { scene, endWith } from './scene.js';
 import * as leaderboard from './leaderboard.js';
@@ -58,8 +59,9 @@ async function prepareRound() {
   const current = game;
   resetScene();
   updateHud();
-  $('guess').reset();
-  setGuessing(false);
+  delete document.body.dataset.typing;
+  enable(false);
+  $('search').value = '';
   $('play').hidden = false;
   $('play').disabled = true;
   $('round-note').textContent = 'Cargando canción…';
@@ -79,10 +81,6 @@ async function prepareRound() {
   }
 }
 
-function setGuessing(on) {
-  $('guess').querySelectorAll('input, button').forEach(el => { el.disabled = !on; });
-}
-
 $('play').addEventListener('click', async () => {
   const current = round;
   if (!current) return;
@@ -91,11 +89,11 @@ $('play').addEventListener('click', async () => {
   scene.time = current.sound.time;
   $('play').hidden = true;
   $('clock').hidden = false;
-  $('round-note').textContent = '';
-  setGuessing(true);
+  $('round-note').textContent = 'Al elegir una canción, esa es tu respuesta.';
+  enable(true);
   tick(current);
   // En celular no se abre el teclado al empezar, para no tapar la ola.
-  if (matchMedia('(pointer: fine)').matches) $('guess-title').focus();
+  if (matchMedia('(pointer: fine)').matches) $('search').focus();
 });
 
 function tick(current) {
@@ -104,11 +102,9 @@ function tick(current) {
   requestAnimationFrame(() => tick(current));
 }
 
-$('guess').addEventListener('submit', event => {
-  event.preventDefault();
-  if (!round?.sound) return;
-  finish(isCorrect(round.song, $('guess-title').value, $('guess-artist').value) ? 'win' : 'shark');
-});
+picker.onPick = choice => {
+  if (round?.sound) finish(choice.id === round.song.id ? 'win' : 'shark');
+};
 
 function finish(ending) {
   if (!round) return;
@@ -118,7 +114,7 @@ function finish(ending) {
   sound.stop();
   scene.time = () => stoppedAt;
   endWith(ending);
-  setGuessing(false);
+  enable(false);
   $('clock').hidden = true;
   game.results[game.index] = ending === 'win' ? 'won' : 'lost';
 
@@ -137,7 +133,7 @@ function finish(ending) {
   $('result-cover').hidden = !song.cover;
   if (song.cover) $('result-cover').src = song.cover;
   $('next').textContent = game.index + 1 < game.songs.length ? 'Siguiente canción' : 'Ver resultado';
-  setTimeout(() => { show('result'); $('next').focus(); }, ENDING_MS);
+  setTimeout(() => { delete document.body.dataset.typing; show('result'); $('next').focus(); }, ENDING_MS);
 }
 
 $('next').addEventListener('click', async () => {
@@ -173,7 +169,7 @@ $('start').addEventListener('submit', async event => {
   const button = event.submitter;
   if (button) button.disabled = true;
   try {
-    const songs = await pickSongs(SONGS_PER_GAME);
+    const [songs] = await Promise.all([pickSongs(SONGS_PER_GAME), loadCatalog()]);
     game = { name, songs, clips: [], results: [], index: 0, score: 0, streak: 0 };
     prepareRound();
   } catch {
@@ -183,6 +179,7 @@ $('start').addEventListener('submit', async event => {
   }
 });
 $('show-board').addEventListener('click', async () => board(await leaderboard.getTop()));
+loadCatalog().catch(() => {}); // se adelanta; si falla, se reintenta al zarpar
 $('again').addEventListener('click', menu);
 $('retry').addEventListener('click', menu);
 menu();

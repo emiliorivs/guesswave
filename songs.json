@@ -60,7 +60,9 @@
   "title": "Take On Me",
   "artist": "a-ha",
   "titleAliases": [],
-  "artistAliases": [],
+  "artistAliases": [
+   "aha"
+  ],
   "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/bd/56/37/bd56373a-78f2-6c5c-3074-c520d885ce4a/mzaf_2495719049309140162.plus.aac.p.m4a",
   "link": "https://music.apple.com/mx/album/take-on-me-2015-remastered-version/1037562339?i=1037562348&uo=4"
  },
