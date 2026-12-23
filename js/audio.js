@@ -17,6 +17,21 @@ export function setVolume(value) {
   master?.gain.setTargetAtTime(value, ctx.currentTime, 0.02);
 }
 
+// Pop del conteo. pitch va de 0 (grave) a 1 (agudo); el último suena más fuerte.
+export function pop(pitch, last = false) {
+  const ac = context(), now = ac.currentTime, length = last ? 0.16 : 0.06;
+  const osc = ac.createOscillator(), gain = ac.createGain();
+  const hz = 350 * 2 ** (pitch * 1.25);
+  osc.frequency.setValueAtTime(hz, now);
+  osc.frequency.exponentialRampToValueAtTime(hz * 2.2, now + length);
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(last ? 0.6 : 0.35, now + 0.004);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + length);
+  osc.connect(gain).connect(master);
+  osc.start(now);
+  osc.stop(now + length);
+}
+
 // Los navegadores solo dejan sonar audio después de un clic: se llama dentro de uno.
 export const unlock = () => { context().resume(); };
 

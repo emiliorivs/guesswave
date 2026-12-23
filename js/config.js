@@ -2,6 +2,8 @@
 export const SECONDS_PER_SONG = 20; // las muestras duran 30 como máximo
 export const SONGS_PER_GAME = 5;
 export const SCORE = { base: 100, speed: 100, streakStep: 25, streakMax: 100 };
+// Conteo de puntos: duración y cuántos números (y pops) muestra como máximo.
+export const COUNT = { ms: 1500, maxSteps: 24 };
 export const COUNTRY = 'MX';
 export const PUBLIC_URL = 'https://emiliorivs.github.io/guesswave/'; // para las invitaciones
 

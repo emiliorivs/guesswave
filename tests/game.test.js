@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { prepare, search, highlight, fold } from '../js/search.js';
 import { pointsFor } from '../js/score.js';
+import { countSteps } from '../js/count.js';
 
 const read = name => JSON.parse(readFileSync(new URL(name, import.meta.url), 'utf8'));
 const songs = read('../songs.json'), catalog = prepare(read('../catalog.json'));
@@ -39,4 +40,13 @@ test('puntos: rapidez y racha con tope', () => {
   assert.equal(pointsFor({ remaining: 20, duration: 20, streak: 0 }), 200);
   assert.equal(pointsFor({ remaining: 0, duration: 20, streak: 2 }), 150);
   assert.equal(pointsFor({ remaining: 20, duration: 20, streak: 99 }), 300);
+});
+test('conteo: sube sin repetir números y termina en el total', () => {
+  for (const total of [1, 7, 24, 137, 300, 1500]) {
+    const steps = countSteps(total);
+    assert.equal(steps.at(-1), total);
+    assert.equal(new Set(steps).size, steps.length);
+    assert.deepEqual(steps, [...steps].sort((a, b) => a - b));
+  }
+  assert.deepEqual(countSteps(0), []);
 });

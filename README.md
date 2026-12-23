@@ -45,6 +45,7 @@ Los movimientos (saltar, hundirse, morder) están en `js/scene.js`.
 ## Ajustes
 
 - Tiempo por canción, canciones por partida y puntos: `js/config.js`.
+- Conteo animado de puntos (duración y número de pops): `COUNT`, en `js/config.js`. El sonido es `pop`, en `js/audio.js`.
 - Canciones: edita `tools/songs.txt` y corre `npm run songs`. También rehace `catalog.json`, las opciones del buscador.
 
 ## Límites actuales

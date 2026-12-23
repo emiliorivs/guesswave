@@ -119,8 +119,9 @@ mark { background:none; color:var(--sky); }
 [data-view=result] > div { display:grid; flex:1; gap:.5rem; }
 h2 { font-size:clamp(1.9rem,5vw,3.25rem); }
 #result-song { font-size:1.25rem; }
-#result-points { color:var(--sun); font-size:1.5rem; font-weight:800; }
+#result-points { justify-self:start; transform-origin:left center; font-variant-numeric:tabular-nums; color:var(--sun); font-size:1.5rem; font-weight:800; }
 
+#board-head span { display:inline-block; text-align:right; }
 [data-view=board], [data-view=error] { display:grid; justify-items:start; gap:1.25rem; }
 table { width:100%; border-collapse:collapse; font-size:1.15rem; font-variant-numeric:tabular-nums; }
 th { font-size:1rem; font-weight:600; }
