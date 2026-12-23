@@ -111,7 +111,7 @@
 <script type="module">
 // Pregunta si cada archivo cambió antes de abrir el juego. Sin esto, el navegador puede
 // mezclar archivos viejos con nuevos durante unos 10 minutos después de publicar.
-const files = ['art.js', 'audio.js', 'config.js', 'count.js', 'host.js', 'leaderboard.js', 'main.js', 'picker.js', 'relay.js', 'room.js', 'scene.js', 'score.js', 'search.js', 'volume.js'];
+const files = ['art.js', 'audio.js', 'config.js', 'count.js', 'host.js', 'leaderboard.js', 'main.js', 'picker.js', 'relay.js', 'repertoire.js', 'room.js', 'scene.js', 'score.js', 'search.js', 'volume.js'];
 const check = Promise.allSettled(files.map(file => fetch(`js/${file}`, { cache: 'no-cache' }).then(r => r.arrayBuffer())));
 await Promise.race([check, new Promise(done => setTimeout(done, 4000))]);
 import('./js/main.js');

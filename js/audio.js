@@ -1,4 +1,5 @@
 import { COUNTRY } from './config.js';
+import { choose, recentIds, remember } from './repertoire.js';
 
 let ctx, master, analyser, volume = 1;
 function context() {
@@ -51,12 +52,9 @@ export async function pickSongs(count, ids) {
   const res = await fetch('songs.json');
   if (!res.ok) throw new Error('songs.json');
   const all = await res.json();
-  for (let i = all.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [all[i], all[j]] = [all[j], all[i]];
-  }
-  const songs = ids ? ids.map(id => all.find(s => s.id === id)) : all.slice(0, count);
+  const songs = ids ? ids.map(id => all.find(s => s.id === id)) : choose(all, count, recentIds());
   if (songs.includes(undefined)) throw new Error('songs.json'); // versiones distintas del juego
+  remember(songs.map(s => s.id), all.length);
   // Las URLs de Apple pueden caducar: se piden frescas y las guardadas quedan de respaldo.
   try {
     const live = await fetch(`https://itunes.apple.com/lookup?id=${songs.map(s => s.id).join()}&country=${COUNTRY}`);

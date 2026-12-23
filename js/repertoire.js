@@ -1,0 +1,32 @@
+// Elige las canciones de una partida: primero las que hace más tiempo que no salen,
+// y sin repetir artista dentro de la misma partida.
+const KEY = 'guesswave.recent';
+
+export function choose(all, count, recent, random = Math.random) {
+  const age = song => recent.indexOf(song.id); // -1: no ha salido; 0: la más vieja de la lista
+  const order = all.map(song => ({ song, age: age(song), luck: random() }))
+    .sort((a, b) => a.age - b.age || a.luck - b.luck).map(o => o.song);
+  const picked = [], artists = new Set();
+  for (const song of order) {
+    if (picked.length === count) break;
+    if (artists.has(song.artist)) continue;
+    artists.add(song.artist);
+    picked.push(song);
+  }
+  // Si no alcanzan los artistas, completa con lo que haya.
+  for (const song of order) if (picked.length < count && !picked.includes(song)) picked.push(song);
+  return picked;
+}
+
+export function recentIds() {
+  try {
+    const ids = JSON.parse(localStorage.getItem(KEY));
+    return Array.isArray(ids) ? ids : [];
+  } catch { return []; }
+}
+
+// Guarda como máximo tres cuartas partes del repertorio, para que las primeras puedan volver.
+export function remember(ids, total) {
+  const list = [...recentIds().filter(id => !ids.includes(id)), ...ids].slice(-Math.floor(total * 0.75));
+  try { localStorage.setItem(KEY, JSON.stringify(list)); } catch { /* sin almacenamiento */ }
+}
