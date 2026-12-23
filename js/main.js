@@ -3,6 +3,7 @@ import { pickSongs, loadClip, play, unlock } from './audio.js';
 import { picker, loadCatalog, enable } from './picker.js';
 import './volume.js';
 import { pointsFor } from './score.js';
+import { countUp, stopCount } from './count.js';
 import { scene, endWith } from './scene.js';
 import { COUNTDOWN } from './host.js';
 import { createRoom, joinRoom, cleanCode } from './room.js';
@@ -50,7 +51,7 @@ function clipFor(index) {
   return game.clips[index];
 }
 
-function updateHud() {
+function updateHud(score = game.score) {
   $('hud').hidden = false;
   $('hud-song').textContent = `Canción ${game.index + 1} de ${game.songs.length}`;
   $('hud-dots').replaceChildren(...game.songs.map((_, i) => {
@@ -59,7 +60,7 @@ function updateHud() {
     return dot;
   }));
   $('hud-streak').textContent = game.streak > 1 ? `Racha ${game.streak}` : '';
-  $('hud-score').textContent = `${game.score} pts`;
+  $('hud-score').textContent = `${score} pts`;
 }
 
 function newGame(name, songs = []) {
@@ -67,6 +68,7 @@ function newGame(name, songs = []) {
 }
 
 function stopRound() {
+  stopCount();
   round?.sound?.stop();
   round = null;
 }
@@ -165,11 +167,12 @@ function finish(ending) {
     game.score += points;
     game.streak++;
   } else game.streak = 0;
-  updateHud();
+  const before = game.score - points;
+  updateHud(before); // el marcador sube junto con el conteo
 
   $('result-head').textContent = { win: '¡Le atinaste!', iceberg: 'Chocaste con el iceberg', shark: 'Te comió el tiburón' }[ending];
   $('result-song').textContent = `${song.title}, de ${song.artist}`;
-  $('result-points').textContent = `+${points} puntos`;
+  $('result-points').textContent = '+0 puntos';
   $('result-link').href = song.link;
   $('result-cover').hidden = !song.cover;
   if (song.cover) $('result-cover').src = song.cover;
@@ -177,10 +180,15 @@ function finish(ending) {
   $('result-room').hidden = !room;
   room?.result({ index, points, ending });
   $('next').textContent = game.index + 1 < game.songs.length ? 'Siguiente canción' : 'Ver resultado';
-  setTimeout(() => { delete document.body.dataset.typing; 
+  setTimeout(() => {
+    delete document.body.dataset.typing;
     if (game !== current || current.index !== index) return;
     show('result');
     if (!room) $('next').focus();
+    countUp($('result-points'), points, n => {
+      $('result-points').textContent = `+${n} puntos`;
+      $('hud-score').textContent = `${before + n} pts`;
+    });
   }, ENDING_MS);
 }
 
@@ -194,7 +202,7 @@ $('next').addEventListener('click', async () => {
 });
 
 function board(rows, mine) {
-  $('board-head').textContent = mine ? `Terminaste con ${mine.score} puntos` : 'Leaderboard';
+  $('board-head').textContent = 'Leaderboard';
   $('board').tBodies[0].replaceChildren(...rows.map((row, i) => {
     const tr = document.createElement('tr');
     if (mine && row.at === mine.at) tr.className = 'mine';
@@ -208,6 +216,12 @@ function board(rows, mine) {
   $('board').hidden = !rows.length;
   $('board-empty').hidden = rows.length > 0;
   show('board');
+  if (!mine) return;
+  const total = document.createElement('span');
+  total.textContent = mine.score;
+  $('board-head').replaceChildren('Terminaste con ', total, ' puntos');
+  total.style.minWidth = `${total.offsetWidth}px`; // para que el texto no se mueva al contar
+  countUp(total, mine.score, n => { total.textContent = n; });
 }
 
 // ---- Partida en línea ----
