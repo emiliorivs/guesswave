@@ -1,14 +1,18 @@
-import { SECONDS_PER_SONG, SONGS_PER_GAME } from './config.js';
-import { pickSongs, loadClip, play } from './audio.js';
+import { SECONDS_PER_SONG, SONGS_PER_GAME, PUBLIC_URL } from './config.js';
+import { pickSongs, loadClip, play, unlock } from './audio.js';
 import { picker, loadCatalog, enable } from './picker.js';
 import './volume.js';
 import { pointsFor } from './score.js';
 import { scene, endWith } from './scene.js';
+import { COUNTDOWN } from './host.js';
+import { createRoom, joinRoom, cleanCode } from './room.js';
 import * as leaderboard from './leaderboard.js';
 
 const $ = id => document.getElementById(id);
 const ENDING_MS = 1600;
 let game = null;   // partida: { name, songs, clips, results, index, score, streak }
+let room = null;   // partida en línea, o null si juega solo
+let players = [];  // marcador de la partida en línea
 let round = null;  // canción actual: { song, duration, sound }
 
 function show(view) {
@@ -21,7 +25,10 @@ function resetScene(duration = SECONDS_PER_SONG, bands = null) {
 }
 
 function menu() {
-  game = round = null;
+  room?.leave();
+  room = null;
+  stopRound();
+  game = null;
   resetScene();
   $('hud').hidden = $('play').hidden = $('clock').hidden = true;
   show('menu');
@@ -37,7 +44,7 @@ function clipFor(index) {
   const song = game.songs[index];
   if (!song) return null;
   if (!game.clips[index]) {
-    game.clips[index] = loadClip(song.previewUrl);
+    game.clips[index] = loadClip(song.previewUrl).catch(() => loadClip(song.previewUrl)); // un segundo intento
     game.clips[index].catch(() => {}); // el error se atiende al llegar a la canción
   }
   return game.clips[index];
@@ -55,38 +62,58 @@ function updateHud() {
   $('hud-score').textContent = `${game.score} pts`;
 }
 
+function newGame(name, songs = []) {
+  return { name, songs, clips: [], results: [], index: 0, score: 0, streak: 0, go: -1 };
+}
+
+function stopRound() {
+  round?.sound?.stop();
+  round = null;
+}
+
 async function prepareRound() {
-  const current = game;
+  const current = game, { index } = current;
+  const stale = () => game !== current || current.index !== index;
+  stopRound();
+  $('clock').hidden = true;
   resetScene();
   updateHud();
   delete document.body.dataset.typing;
   enable(false);
   $('search').value = '';
-  $('play').hidden = false;
+  $('play').hidden = Boolean(room);
   $('play').disabled = true;
   $('round-note').textContent = 'Cargando canción…';
   show('round');
   try {
-    const clip = await clipFor(current.index);
-    if (game !== current) return;
+    const clip = await clipFor(index);
+    if (stale()) return;
     const duration = Math.min(SECONDS_PER_SONG, clip.buffer.duration);
-    round = { song: current.songs[current.index], clip, duration, sound: null };
+    round = { song: current.songs[index], clip, duration, sound: null };
     resetScene(duration, clip.bands);
+    clipFor(index + 1);
+    if (room) {
+      $('round-note').textContent = 'Esperando a que carguen todos…';
+      room.ready(index);
+      if (current.go === index) countdown();
+      return;
+    }
     $('round-note').textContent = 'Dale play cuando estés listo. No hay pausa.';
     $('play').disabled = false;
     $('play').focus();
-    clipFor(current.index + 1);
   } catch {
-    if (game === current) fail('No se pudo cargar la canción. Revisa tu conexión e intenta otra vez.');
+    if (!stale()) fail('No se pudo cargar la canción. Revisa tu conexión e intenta otra vez.');
   }
 }
 
-$('play').addEventListener('click', async () => {
+async function startRound() {
   const current = round;
-  if (!current) return;
+  if (!current || current.sound) return;
   $('play').disabled = true; // la canción suena una sola vez, sin pausa
-  current.sound = await play(current.clip, current.duration, () => finish('iceberg'));
-  scene.time = current.sound.time;
+  const sound = await play(current.clip, current.duration, () => { if (round === current) finish('iceberg'); });
+  if (round !== current) return sound.stop();
+  current.sound = sound;
+  scene.time = sound.time;
   $('play').hidden = true;
   $('clock').hidden = false;
   $('round-note').textContent = 'Al elegir una canción, esa es tu respuesta.';
@@ -94,7 +121,21 @@ $('play').addEventListener('click', async () => {
   tick(current);
   // En celular no se abre el teclado al empezar, para no tapar la ola.
   if (matchMedia('(pointer: fine)').matches) $('search').focus();
-});
+}
+$('play').addEventListener('click', startRound);
+
+function countdown() {
+  const current = round;
+  $('round-note').textContent = '¡Prepárate!';
+  $('clock').hidden = false;
+  const step = left => {
+    if (round !== current) return;
+    if (!left) return startRound();
+    $('clock').textContent = left;
+    setTimeout(step, 1000, left - 1);
+  };
+  step(COUNTDOWN);
+}
 
 function tick(current) {
   if (round !== current) return;
@@ -108,7 +149,7 @@ picker.onPick = choice => {
 
 function finish(ending) {
   if (!round) return;
-  const { song, sound, duration } = round;
+  const { song, sound, duration } = round, current = game, { index } = current;
   const stoppedAt = ending === 'iceberg' ? duration : sound.time();
   round = null;
   sound.stop();
@@ -132,8 +173,15 @@ function finish(ending) {
   $('result-link').href = song.link;
   $('result-cover').hidden = !song.cover;
   if (song.cover) $('result-cover').src = song.cover;
+  $('next').hidden = $('result-link').hidden = Boolean(room);
+  $('result-room').hidden = !room;
+  room?.result({ index, points, ending });
   $('next').textContent = game.index + 1 < game.songs.length ? 'Siguiente canción' : 'Ver resultado';
-  setTimeout(() => { delete document.body.dataset.typing; show('result'); $('next').focus(); }, ENDING_MS);
+  setTimeout(() => { delete document.body.dataset.typing; 
+    if (game !== current || current.index !== index) return;
+    show('result');
+    if (!room) $('next').focus();
+  }, ENDING_MS);
 }
 
 $('next').addEventListener('click', async () => {
@@ -162,15 +210,168 @@ function board(rows, mine) {
   show('board');
 }
 
+// ---- Partida en línea ----
+
+function renderStandings() {
+  const status = p => ({ win: `+${p.points}`, shark: 'tiburón', iceberg: 'iceberg' })[p.ending] ?? '';
+  for (const list of document.querySelectorAll('.standings')) {
+    list.replaceChildren(...players.map(p => {
+      const li = document.createElement('li');
+      if (p.id === room?.me) li.className = 'mine';
+      li.append(...[p.id === room?.me ? `${p.name} (tú)` : p.name, game ? status(p) : '', game ? `${p.score} pts` : ''].map(text => {
+        const span = document.createElement('span');
+        span.textContent = text;
+        return span;
+      }));
+      return li;
+    }));
+  }
+}
+
+function updateLobby() {
+  $('begin').hidden = !room.isHost;
+  $('begin').disabled = players.length < 2;
+  $('lobby-note').textContent = !room.isHost ? 'Ya estás dentro. Empieza cuando quien creó la partida quiera.'
+    : players.length < 2 ? 'Manda la invitación y espera a que entre alguien.' : 'Ya pueden empezar.';
+}
+
+const onMessage = {
+  players(message) {
+    const before = players;
+    players = message.players;
+    renderStandings();
+    if (!game) return updateLobby();
+    const news = players.find(p => p.id !== room.me && p.ending && !before.find(b => b.id === p.id)?.ending);
+    if (news && round?.sound) $('round-note').textContent = `${news.name} ya respondió.`;
+    $('result-note').textContent = players.every(p => p.ending)
+      ? (game.index + 1 < game.songs.length ? 'Ya viene la siguiente canción…' : 'Contando los puntos…')
+      : 'Esperando a que respondan los demás…';
+  },
+  async round(message) {
+    if (message.index === 0) {
+      game = newGame(players.find(p => p.id === room.me)?.name);
+      game.loading = Promise.all([pickSongs(0, message.songIds), loadCatalog()]);
+    }
+    const current = game;
+    players = message.players;
+    renderStandings();
+    try {
+      [current.songs] = await current.loading;
+    } catch {
+      if (game === current) fail('No se pudieron cargar las canciones. Recarga la página e intenta otra vez.');
+      return;
+    }
+    if (game !== current) return;
+    current.index = message.index;
+    await prepareRound();
+  },
+  go(message) {
+    if (!game) return;
+    game.go = message.index;
+    if (round && !round.sound && game.index === message.index) countdown();
+  },
+  end(message) {
+    stopRound();
+    players = message.players;
+    renderStandings();
+    const best = players[0].score, winners = players.filter(p => p.score === best);
+    const won = winners.some(p => p.id === room.me);
+    $('podium-head').textContent = winners.length > 1 ? 'Empate' : won ? '¡Ganaste!' : `Ganó ${winners[0].name}`;
+    $('podium-note').textContent = room.isHost ? '' : 'Si quien creó la partida pide revancha, empieza sola.';
+    $('rematch').hidden = !room.isHost;
+    resetScene();
+    show('podium');
+    const mine = players.find(p => p.id === room.me);
+    if (mine) leaderboard.add({ name: mine.name, score: mine.score, at: Date.now() });
+  },
+  closed() { fail('Se perdió la conexión con la partida. Pide otro código e intenta de nuevo.'); },
+};
+
+async function enterRoom(open) {
+  let mine = null;
+  const early = [];
+  const receive = message => {
+    if (!mine) early.push(message);
+    else if (room === mine) onMessage[message?.type]?.(message);
+  };
+  show('lobby');
+  $('lobby-code').textContent = '…';
+  $('lobby-note').textContent = 'Conectando…';
+  $('begin').hidden = $('share').hidden = true;
+  players = [];
+  renderStandings();
+  const ticket = (enterRoom.ticket = Symbol('entrada')); // si sale mientras conecta, se descarta
+  try {
+    const opened = await open(receive);
+    if (enterRoom.ticket !== ticket) return opened.leave();
+    room = mine = opened;
+    $('lobby-code').textContent = room.code;
+    $('share').hidden = false;
+    updateLobby();
+    early.forEach(receive);
+  } catch (error) {
+    if (enterRoom.ticket !== ticket) return;
+    fail({
+      missing: 'No hay ninguna partida con ese código. Revísalo o pide otro.',
+      playing: 'Esa partida ya empezó. Entra cuando termine.',
+      full: 'Esa partida ya está llena.',
+    }[error.message] ?? 'No se pudo conectar. Revisa tu internet e intenta otra vez.');
+  }
+}
+
+async function beginMatch(button) {
+  unlock();
+  button.disabled = true;
+  let songs;
+  try {
+    songs = await pickSongs(SONGS_PER_GAME);
+  } catch {
+    $('lobby-note').textContent = $('podium-note').textContent = 'No se pudo cargar la lista de canciones. Intenta otra vez.';
+  } finally { button.disabled = false; }
+  if (songs) room?.start(songs.map(s => s.id));
+}
+$('begin').addEventListener('click', event => beginMatch(event.target));
+$('rematch').addEventListener('click', event => beginMatch(event.target));
+
+const canShare = Boolean(navigator.share) && matchMedia('(pointer: coarse)').matches;
+$('share').textContent = canShare ? 'Compartir invitación' : 'Copiar invitación';
+$('share').addEventListener('click', async () => {
+  const local = ['localhost', '127.0.0.1'].includes(location.hostname);
+  const url = `${local ? PUBLIC_URL : location.origin + location.pathname}?sala=${room.code}`;
+  try {
+    if (canShare) return await navigator.share({ title: 'Guesswave', text: `Juega Guesswave conmigo. Código: ${room.code}`, url });
+    await navigator.clipboard.writeText(url);
+    $('lobby-note').textContent = 'Invitación copiada. Pégala en el chat de tu amigo.';
+  } catch (error) {
+    if (error.name !== 'AbortError') $('lobby-note').textContent = `Manda este link: ${url}`;
+  }
+});
+document.querySelectorAll('.leave').forEach(b => b.addEventListener('click', () => { enterRoom.ticket = null; menu(); }));
+addEventListener('pagehide', () => room?.leave());
+
+// ---- Inicio ----
+
+function join() {
+  const code = cleanCode($('code').value);
+  $('code').value = code;
+  const name = $('name').value.trim();
+  if (!name) { $('name').value = ''; return $('name').reportValidity(); }
+  unlock();
+  enterRoom(receive => joinRoom(code, name, receive));
+}
+$('join').addEventListener('submit', event => { event.preventDefault(); join(); });
+
 $('start').addEventListener('submit', async event => {
   event.preventDefault();
-  const name = $('name').value.trim();
+  const name = $('name').value.trim(), button = event.submitter, mode = button?.value;
   if (!name) return;
-  const button = event.submitter;
+  if (mode === 'join') return join();
+  unlock();
+  if (mode === 'create') return enterRoom(receive => createRoom(name, receive));
   if (button) button.disabled = true;
   try {
     const [songs] = await Promise.all([pickSongs(SONGS_PER_GAME), loadCatalog()]);
-    game = { name, songs, clips: [], results: [], index: 0, score: 0, streak: 0 };
+    game = newGame(name, songs);
     prepareRound();
   } catch {
     fail('No se pudo cargar la lista de canciones. Intenta otra vez.');
@@ -179,6 +380,17 @@ $('start').addEventListener('submit', async event => {
   }
 });
 $('show-board').addEventListener('click', async () => board(await leaderboard.getTop()));
+
+// Quien abre el link de invitación solo pone su nombre y entra.
+const invited = cleanCode(new URLSearchParams(location.search).get('sala') ?? '');
+if (invited) {
+  $('code').value = invited;
+  const button = document.createElement('button');
+  button.value = 'join';
+  button.textContent = `Unirme a la partida ${invited}`;
+  $('modes').prepend(button);
+  history.replaceState(null, '', location.pathname);
+}
 loadCatalog().catch(() => {}); // se adelanta; si falla, se reintenta al zarpar
 $('again').addEventListener('click', menu);
 $('retry').addEventListener('click', menu);

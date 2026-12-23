@@ -17,7 +17,11 @@ export function setVolume(value) {
   master?.gain.setTargetAtTime(value, ctx.currentTime, 0.02);
 }
 
-export async function pickSongs(count) {
+// Los navegadores solo dejan sonar audio después de un clic: se llama dentro de uno.
+export const unlock = () => { context().resume(); };
+
+// Sin ids elige al azar; con ids carga esas, en ese orden.
+export async function pickSongs(count, ids) {
   const res = await fetch('songs.json');
   if (!res.ok) throw new Error('songs.json');
   const all = await res.json();
@@ -25,7 +29,8 @@ export async function pickSongs(count) {
     const j = Math.floor(Math.random() * (i + 1));
     [all[i], all[j]] = [all[j], all[i]];
   }
-  const songs = all.slice(0, count);
+  const songs = ids ? ids.map(id => all.find(s => s.id === id)) : all.slice(0, count);
+  if (songs.includes(undefined)) throw new Error('songs.json'); // versiones distintas del juego
   // Las URLs de Apple pueden caducar: se piden frescas y las guardadas quedan de respaldo.
   try {
     const live = await fetch(`https://itunes.apple.com/lookup?id=${songs.map(s => s.id).join()}&country=${COUNTRY}`);

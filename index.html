@@ -33,11 +33,28 @@
 
   <section id="panel">
     <form id="start" data-view="menu">
-      <p>Tienes 20 segundos para buscar la canción y elegirla antes de chocar con el iceberg. Si eliges otra, te come el tiburón. No hay pausa.</p>
+      <p>Tienes 20 segundos para buscar la canción y elegirla antes de chocar con el iceberg. Si eliges otra, te come el tiburón. No hay pausa. En línea gana quien junte más puntos.</p>
       <label>Tu nombre <input id="name" maxlength="16" required autocomplete="nickname"></label>
-      <p class="actions"><button>Zarpar</button>
+      <p class="actions" id="modes"><button value="solo">Jugar solo</button>
+      <button value="create">Crear partida en línea</button>
       <button type="button" id="show-board" class="quiet">Ver leaderboard</button></p>
     </form>
+
+    <form id="join" data-view="menu">
+      <label for="code">¿Te pasaron un código?</label>
+      <p class="actions"><input id="code" required minlength="5" maxlength="5" placeholder="BCDFG" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      <button>Unirme</button></p>
+    </form>
+
+    <div data-view="lobby">
+      <p>Código de la partida</p>
+      <h2 id="lobby-code"></h2>
+      <p class="actions"><button id="share" type="button">Copiar invitación</button>
+      <button id="begin" type="button">Empezar</button></p>
+      <p id="lobby-note" role="status"></p>
+      <ol class="standings"></ol>
+      <button class="quiet leave" type="button">Salir</button>
+    </div>
 
     <form id="guess" data-view="round" autocomplete="off">
       <div id="searchbar">
@@ -60,7 +77,19 @@
         <p id="result-points"></p>
         <p class="actions"><button id="next" type="button">Siguiente canción</button>
         <a id="result-link" target="_blank" rel="noopener">Escuchar en Apple Music</a></p>
+        <div id="result-room">
+          <p id="result-note" role="status"></p>
+          <ol class="standings"></ol>
+        </div>
       </div>
+    </div>
+
+    <div data-view="podium">
+      <h2 id="podium-head" role="status"></h2>
+      <ol class="standings"></ol>
+      <p id="podium-note"></p>
+      <p class="actions"><button id="rematch" type="button">Revancha</button>
+      <button class="quiet leave" type="button">Salir</button></p>
     </div>
 
     <div data-view="board">

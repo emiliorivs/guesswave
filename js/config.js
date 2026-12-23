@@ -3,6 +3,7 @@ export const SECONDS_PER_SONG = 20; // las muestras duran 30 como máximo
 export const SONGS_PER_GAME = 5;
 export const SCORE = { base: 100, speed: 100, streakStep: 25, streakMax: 100 };
 export const COUNTRY = 'MX';
+export const PUBLIC_URL = 'https://emiliorivs.github.io/guesswave/'; // para las invitaciones
 
 // ARTE. Con null se dibuja una figura provisional.
 // Para usar arte real: { src:'assets/boat.png', width:110, frames:1, fps:12 }
