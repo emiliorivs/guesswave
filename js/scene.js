@@ -232,9 +232,9 @@ function paint() {
   if (scene.ending === 'shark' && since < 1.5) {
     const p = since / 1.5; // salta desde el agua, muerde a la mitad y vuelve a caer
     draw(c, 'shark', {
-      x: boatX + ((p - 0.45) * 170 - (width > 640 ? 70 : 20)) * scale, // la boca cae sobre el barco
+      x: boatX + ((p - 0.45) * 170 - (width > 640 ? 45 : 20)) * scale, // la boca cae sobre el barco
       y: sea - rise + 150 * scale - Math.sin(p * Math.PI) * 205 * scale,
-      angle: (p - 0.5) * 1.8, scale: scale * 1.15, seconds: since,
+      angle: (p - 0.5) * 1.8, scale: scale * 1.35, seconds: since,
     });
   }
   if (scene.ending) splash(boatX, sea, since - (scene.ending === 'win' ? 0.55 : 0.1), scale);

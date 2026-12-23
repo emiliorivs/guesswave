@@ -26,51 +26,38 @@ const shapes = {
     fill(c, '#6fb4ec', 'M30 -96L46 -44L64 -26L76 70H46L50 -14L30 -44z');
     fill(c, '#d8eefc', 'M-62 -20L-44 -34L-36 12L-52 70H-76z');
   },
-  // Mide unos 290 de ancho. Abre la boca al saltar y la cierra de golpe cuando alcanza al barco.
+  // Mide unos 215 de ancho. Cierra la boca de golpe cuando alcanza al barco.
   shark(c, seconds) {
-    const back = '#4c62b4', dark = '#34408a', light = '#7089d6', belly = '#fff1d2', shade = '#f0c7ab';
+    const body = '#3f6d9c', dark = '#2f5580', light = '#5b8ab8';
     const bite = Math.min(1, Math.max(0, (seconds - 0.56) / 0.12));
-    const open = 0.2 + 0.5 * Math.min(1, seconds / 0.3) * (1 - bite) - 0.2 * bite;
-    const jaw = (x, y) => { // gira un punto de la mandíbula alrededor de la comisura
-      const dx = x - 34, dy = y - 14;
-      return `${34 + dx * Math.cos(open) - dy * Math.sin(open)} ${14 + dx * Math.sin(open) + dy * Math.cos(open)}`;
-    };
-    // Cola y aletas del fondo
-    fill(c, dark, 'M-100 4Q-122 -30 -158 -62Q-150 -18 -134 8Q-146 28 -148 58Q-116 44 -94 20z');
-    fill(c, back, 'M-100 4Q-122 -30 -158 -62Q-142 -22 -118 10L-96 14z');
-    fill(c, dark, 'M-38 -40Q-32 -86 -64 -112Q-22 -108 0 -84L-6 -74L8 -76Q20 -62 26 -44z');
-    fill(c, back, 'M-38 -40Q-32 -86 -64 -112Q-30 -98 -14 -44z');
-    fill(c, dark, 'M-92 -10Q-90 -26 -102 -36Q-80 -34 -70 -20z');
-    // Boca por dentro, lengua y mandíbula
-    fill(c, '#7a1230', `M26 8L122 -10L${jaw(112, 18)}L${jaw(34, 34)}z`);
-    fill(c, '#ee5f6e', `M36 18Q${jaw(66, -6)} ${jaw(94, 14)}L${jaw(60, 28)}z`);
+    // Cola y aleta de arriba, con su sombra
+    fill(c, body, 'M-84 14L-122 -26Q-114 10 -120 52L-80 26z');
+    fill(c, dark, 'M-84 20L-114 12Q-114 30 -120 52L-80 26z');
+    fill(c, body, 'M-26 -26Q-20 -62 -44 -76Q8 -66 20 -30z');
+    fill(c, dark, 'M-2 -28Q-6 -58 -44 -76Q8 -66 20 -30z');
+    // Boca y mandíbula
+    fill(c, '#8c1220', `M30 4L88 -18L${84 - bite * 4} ${28 - bite * 22}L40 24z`);
     c.save();
     c.translate(34, 14);
-    c.rotate(open);
+    c.rotate(-0.36 * bite);
     c.translate(-34, -14);
-    fill(c, '#fff', 'M50 18l7 -17l8 16l7 -15l8 15l7 -14l7 14l6 -11l5 13z');
-    fill(c, belly, 'M12 16Q70 20 110 13Q121 20 110 31Q78 58 8 62z');
-    fill(c, shade, 'M12 48Q74 46 114 26Q82 58 8 62z');
+    fill(c, '#fff', 'M44 18l6 -11l6 13l6 -11l6 13l5 -10l5 13z');
     c.restore();
-    // Cuerpo: lomo, luz de arriba y panza
-    fill(c, back, 'M-116 8C-80 -30 -34 -60 30 -60C80 -60 120 -46 136 -24Q141 -12 128 -9Q80 -4 36 14L26 62C-30 64 -82 42 -116 8z');
-    fill(c, light, 'M-76 -22C-40 -50 -4 -60 30 -60C80 -60 120 -46 136 -24C104 -42 70 -48 32 -48C-6 -48 -40 -40 -76 -22z');
-    fill(c, belly, 'M-108 14C-66 20 -30 16 4 18Q22 20 36 12Q44 30 28 62C-30 66 -80 44 -108 14z');
-    fill(c, shade, 'M-98 22C-60 48 -14 54 32 52L28 62C-26 66 -70 50 -98 22z');
-    fill(c, belly, 'M36 14Q80 -7 129 -10Q84 -14 58 -8Q40 -4 30 8z');
-    fill(c, '#fff', 'M46 9l11 15l5 -22l11 16l4 -20l10 15l4 -18l9 13l4 -16l8 10l4 -12z');
-    fill(c, dark, 'M-22 30Q-24 74 -68 98Q-68 60 -56 30Q-38 22 -22 30z');
-    fill(c, back, 'M-22 30Q-40 62 -68 98Q-68 60 -56 30Q-38 22 -22 30z');
-    // Branquias, cicatriz y nariz
-    line(c, dark, 4, 'M8 -22Q-2 -6 6 10M-6 -20Q-16 -5 -8 10M-20 -17Q-29 -4 -22 9');
-    line(c, belly, 3, 'M30 -40L46 -24M32 -29L40 -37M38 -23L46 -31');
-    fill(c, dark, 'M112 -27q7 -4 10 2q-6 3 -10 -2z');
-    // Ojo enojado
-    fill(c, INK, 'M58 -31a13 13 0 1 0 26 0a13 13 0 1 0 -26 0z');
-    fill(c, '#ffe27a', 'M61 -30a10 10 0 1 0 20 0a10 10 0 1 0 -20 0z');
-    fill(c, INK, 'M70 -28a5 5 0 1 0 10 0a5 5 0 1 0 -10 0z');
-    fill(c, '#fff', 'M76 -31a2 2 0 1 0 4 0a2 2 0 1 0 -4 0z');
-    fill(c, dark, 'M50 -49L92 -33L90 -26L52 -38z');
+    // Cuerpo, luz en el lomo y panza
+    fill(c, body, 'M-96 18C-50 -36 34 -48 92 -20L38 6Q30 14 40 22L-20 34Q-66 34 -96 18z');
+    fill(c, light, 'M-70 -4C-26 -38 42 -44 92 -20C44 -34 -16 -28 -70 -4z');
+    fill(c, '#fff', `M-90 20Q-30 22 34 14L38 14L${82 + bite * 2} ${28 - bite * 18}Q${56 + bite * 8} ${48 - bite * 4} 6 48Q-56 44 -90 20z`);
+    fill(c, '#d5e3ee', 'M-90 20Q-50 40 28 45Q18 48 6 48Q-56 44 -90 20z');
+    fill(c, '#fff', 'M88 -18l-4 13l-7 -8.5l-5 13l-7 -8l-5 12.5l-7 -7.5l-4 11l-8 -5z');
+    fill(c, body, 'M-14 30Q-22 58 -46 66Q-46 44 -36 28z');
+    fill(c, dark, 'M-14 30Q-22 58 -46 66Q-32 48 -27 29z');
+    // Branquias, nariz, ojo y ceja
+    line(c, dark, 3, 'M10 -14Q3 -4 8 7M0 -13Q-7 -3 -2 8M-10 -11Q-17 -2 -12 8');
+    fill(c, dark, 'M76 -24q5 -2 7 2q-5 2 -7 -2z');
+    fill(c, '#fff', 'M42 -26a8 8 0 1 0 .1 0z');
+    fill(c, INK, 'M45 -22a4.5 4.5 0 1 0 .1 0z');
+    fill(c, '#fff', 'M46.5 -21a1.3 1.3 0 1 0 .1 0z');
+    fill(c, dark, 'M30 -31L55 -21L53 -16L31 -25z');
   },
 };
 
