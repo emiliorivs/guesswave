@@ -156,12 +156,17 @@ tr.mine td { background:var(--sun); color:var(--ink); }
   .options { max-height:14rem; }
 
   /* Jugando: la escena llena la pantalla y lo que se toca queda abajo, al alcance del pulgar. */
-  [data-screen=round]:not([data-typing]) main, [data-screen=result] main { display:grid; grid-template-rows:minmax(15rem,1fr) auto; min-height:100dvh; }
-  [data-screen=round]:not([data-typing]) #player, [data-screen=result] #player { height:auto; }
+  [data-screen=result] main { display:grid; grid-template-rows:minmax(15rem,1fr) auto; min-height:100dvh; }
+  [data-screen=result] #player { height:auto; }
   [data-screen=round] #panel, [data-screen=result] #panel { width:100%; }
-  [data-screen=round]:not([data-typing]) #panel, [data-screen=result] #panel { padding-block:0 1.5rem; }
-  [data-screen=round]:not([data-typing]) #guess { grid-template-rows:auto 7.25rem; align-items:center; min-height:0; }
-  [data-screen=round]:not([data-typing]) #round-note { order:-1; text-align:center; }
+  [data-screen=result] #panel { padding-block:0 1.5rem; }
+  /* El panel va de la ola (74% de la escena, SEA_LEVEL en js/scene.js) al final de la pantalla, con el botón o el buscador en medio. */
+  [data-screen=round]:not([data-typing]) main { --scene:max(15rem, 100dvh - 10.5rem); }
+  [data-screen=round]:not([data-typing]) #player { height:var(--scene); }
+  [data-screen=round]:not([data-typing]) #panel { position:absolute; inset:calc(var(--scene) * .74) 0 auto; height:max(13rem, 100dvh - var(--scene) * .74); padding-block:0; overflow:clip; }
+  [data-screen=round]:not([data-typing]) #guess { grid-template-rows:1fr auto 1fr; align-content:stretch; height:100%; min-height:0; }
+  [data-screen=round]:not([data-typing]) #guess > * { grid-row:2; margin-block:0; }
+  [data-screen=round]:not([data-typing]) #round-note { grid-row:3; text-align:center; }
   /* Con el teclado abierto, el buscador sube y la escena se encoge para que quepan las opciones. */
   [data-screen=round][data-typing] #player { height:200px; }
   [data-typing] #clock, [data-typing] #sound { top:76px; }
