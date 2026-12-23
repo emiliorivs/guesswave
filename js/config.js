@@ -1,0 +1,19 @@
+// Todo lo que se ajusta sin tocar la lógica del juego.
+export const LEVELS = {
+  facil:   { label: 'Fácil',   seconds: 30, multiplier: 1 },
+  dificil: { label: 'Difícil', seconds: 15, multiplier: 1.5 },
+};
+export const SONGS_PER_GAME = 5;
+export const SCORE = { base: 100, speed: 100, streakStep: 25, streakMax: 100 };
+export const COUNTRY = 'MX';
+
+// ARTE. Con null se dibuja una figura provisional.
+// Para usar arte real: { src:'assets/boat.png', width:110, frames:1, fps:12 }
+//   width  = ancho en pantalla, en px (el alto sale de la proporción de la imagen)
+//   frames = cuadros en una tira horizontal, todos del mismo ancho
+//   loop   = false para que la animación se detenga en el último cuadro
+export const ART = {
+  boat: null,
+  iceberg: null,
+  shark: null,
+};

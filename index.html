@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guesswave</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Guesswave</h1>
+  <p id="hud" hidden><span id="hud-song"></span><span id="hud-streak"></span><strong id="hud-score"></strong></p>
+</header>
+
+<main>
+  <section id="player" aria-label="Reproductor">
+    <canvas id="sea" role="img" aria-label="Barco navegando sobre la onda de la canción, con un iceberg al final"></canvas>
+    <button id="play" type="button" aria-label="Reproducir canción" hidden>▶</button>
+    <span id="clock" hidden></span>
+  </section>
+
+  <section id="panel">
+    <form id="start" data-view="menu">
+      <p>Escucha la canción y escribe el título y el artista antes de chocar con el iceberg. Si te equivocas, te come el tiburón.</p>
+      <label>Tu nombre <input id="name" maxlength="16" required autocomplete="nickname"></label>
+      <fieldset><legend>Nivel</legend><div id="levels"></div></fieldset>
+      <button>Zarpar</button>
+      <button type="button" id="show-board" class="quiet">Ver leaderboard</button>
+    </form>
+
+    <form id="guess" data-view="round" autocomplete="off">
+      <label>Canción <input id="guess-title" required autocapitalize="off" spellcheck="false"></label>
+      <label>Artista <input id="guess-artist" required autocapitalize="off" spellcheck="false"></label>
+      <button>Adivinar</button>
+      <p id="round-note" role="status"></p>
+    </form>
+
+    <div data-view="result">
+      <h2 id="result-head" role="status"></h2>
+      <p id="result-song"></p>
+      <p id="result-points"></p>
+      <button id="next" type="button">Siguiente canción</button>
+      <a id="result-link" target="_blank" rel="noopener">Escuchar en Apple Music</a>
+    </div>
+
+    <div data-view="board">
+      <h2 id="board-head">Leaderboard</h2>
+      <p id="board-empty">Todavía no hay puntajes. Juega la primera partida.</p>
+      <table id="board">
+        <thead><tr><th>#</th><th>Jugador</th><th>Nivel</th><th>Puntos</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <button id="again" type="button">Jugar</button>
+    </div>
+
+    <div data-view="error">
+      <p id="error-text" role="alert"></p>
+      <button id="retry" type="button">Volver al inicio</button>
+    </div>
+  </section>
+</main>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

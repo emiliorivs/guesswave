@@ -1,0 +1,31 @@
+:root { --ink:#0d2b3a; --paper:#f3f7f7; --line:#b9cdd2; --act:#0b6e83; }
+* { box-sizing:border-box; }
+[hidden] { display:none !important; }
+body { margin:0; background:var(--paper); color:var(--ink); font:1rem/1.5 system-ui,sans-serif; }
+header, main { max-width:60rem; margin:auto; padding:1rem; }
+header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:.5rem 1rem; }
+h1, h2, p { margin:0; }
+h1 { font-size:1.5rem; }
+#hud { display:flex; gap:1rem; font-variant-numeric:tabular-nums; }
+main { display:grid; gap:1.25rem; padding-top:0; }
+#player { position:relative; }
+#sea { display:block; width:100%; height:clamp(220px,45vh,380px); border:1px solid var(--line); border-radius:8px; background:#fff; }
+#play { position:absolute; inset:0; margin:auto; width:5rem; height:5rem; padding:0 0 0 .3rem; border-radius:50%; font-size:1.8rem; }
+#clock { position:absolute; top:.75rem; right:1rem; font-size:1.25rem; font-variant-numeric:tabular-nums; }
+#panel { max-width:34rem; width:100%; margin:auto; }
+#panel > * { display:grid; gap:1rem; }
+label { display:grid; gap:.25rem; }
+input:not([type=radio]) { width:100%; font:inherit; padding:.65rem .75rem; border:1px solid #6f8d96; border-radius:6px; background:#fff; color:inherit; }
+fieldset { border:0; padding:0; margin:0; }
+#levels { display:flex; flex-wrap:wrap; gap:.5rem 1.25rem; }
+#levels label { display:flex; align-items:center; gap:.4rem; min-height:2.75rem; }
+button { font:inherit; font-weight:600; padding:.7rem 1rem; border:1px solid var(--act); border-radius:6px; background:var(--act); color:#fff; cursor:pointer; }
+button:hover { background:#095a6b; }
+button:disabled { opacity:.55; cursor:default; }
+button.quiet { background:transparent; color:var(--act); }
+:focus-visible { outline:3px solid #e39a2d; outline-offset:2px; }
+a { color:var(--act); }
+table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+th, td { text-align:left; padding:.5rem; border-bottom:1px solid var(--line); }
+th:last-child, td:last-child { text-align:right; }
+tr.mine { background:#dcecef; font-weight:600; }
