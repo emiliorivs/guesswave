@@ -1,20 +1,32 @@
 import { levelAt } from './audio.js';
 import { draw } from './art.js';
+import { BACKDROP } from './config.js';
 
 const canvas = document.getElementById('sea');
 const c = canvas.getContext('2d');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
-let width = 0, height = 0;
+const player = document.getElementById('player');
+// height: alto de la escena. full: alto de toda la página, porque el agua sigue detrás del panel.
+let width = 0, height = 0, full = 0;
 
-new ResizeObserver(() => {
+const backdrop = {};
+for (const [name, src] of Object.entries(BACKDROP)) {
+  backdrop[name] = new Image();
+  backdrop[name].src = src;
+}
+
+const resize = new ResizeObserver(() => {
   const ratio = Math.min(2, devicePixelRatio || 1);
   width = canvas.clientWidth;
-  height = canvas.clientHeight;
+  height = player.clientHeight;
+  full = canvas.clientHeight;
   canvas.width = width * ratio;
-  canvas.height = height * ratio;
+  canvas.height = full * ratio;
   c.setTransform(ratio, 0, 0, ratio, 0, 0);
   paint(); // cambiar el tamaño borra el lienzo
-}).observe(canvas);
+});
+resize.observe(canvas);
+resize.observe(player);
 
 // Lo que la escena necesita saber; main.js lo actualiza.
 // ending: null | 'win' | 'iceberg' | 'shark'
@@ -29,11 +41,10 @@ const SEA_LEVEL = 0.74; // igual que el top de #play en style.css
 const crest = v => 2 * Math.abs(Math.sin(v / 2)) - 1; // cresta en punta, valle redondo
 // De atrás hacia adelante: agudos en crestas, medios, y graves en olas anchas. El barco va en la última.
 const LAYERS = [
-  { band: 2, size: 0.10, lift: 0.11, freq: 0.085, drift: 1.6, shape: crest, color: '#5aa7f5' },
-  { band: 1, size: 0.11, lift: 0.055, freq: 0.036, drift: -1.2, shape: Math.sin, color: '#2f63dd' },
-  { band: 0, size: 0.15, lift: 0, freq: 0.019, drift: 0.9, shape: Math.sin, color: '#1b2f9e' },
+  { band: 2, size: 0.10, lift: 0.11, freq: 0.085, drift: 1.6, shape: crest, color: '#6fd3d0' },
+  { band: 1, size: 0.11, lift: 0.055, freq: 0.036, drift: -1.2, shape: Math.sin, color: '#22a9b9' },
+  { band: 0, size: 0.15, lift: 0, freq: 0.019, drift: 0.9, shape: Math.sin, color: '#0286a9' },
 ];
-const CLOUDS = [[0.12, 0.42, 1], [0.47, 0.2, 0.75], [0.88, 0.36, 1.1]];
 
 function circle(x, y, r, color) {
   c.fillStyle = color;
@@ -42,23 +53,32 @@ function circle(x, y, r, color) {
   c.fill();
 }
 
-function sky(now) {
+// Cubre una franja con la imagen y la repite en espejo para que no se vea la unión.
+function tile(img, y, h, offset) {
+  if (!img.naturalWidth) return;
+  const w = Math.max(width, h * img.naturalWidth / img.naturalHeight);
+  const tall = w * img.naturalHeight / img.naturalWidth;
+  c.save();
+  c.beginPath();
+  c.rect(0, y, width, h);
+  c.clip();
+  for (let i = Math.floor(offset / w); i * w - offset < width; i++) {
+    c.save();
+    c.translate(i * w - offset, y + h - tall);
+    if (i % 2) { c.translate(w, 0); c.scale(-1, 1); }
+    c.drawImage(img, 0, 0, w + 1, tall);
+    c.restore();
+  }
+  c.restore();
+}
+
+function sky(travel) {
   const glow = c.createLinearGradient(0, 0, 0, height * SEA_LEVEL);
-  glow.addColorStop(0, '#ff9dbd');
-  glow.addColorStop(1, '#ffc9b0');
+  glow.addColorStop(0, '#a18ace');
+  glow.addColorStop(1, '#ffb598');
   c.fillStyle = glow;
   c.fillRect(0, 0, width, height);
-  // Nubes como barras de ecualizador
-  c.fillStyle = '#ffd9e3';
-  for (const [x, y, size] of CLOUDS) {
-    const s = size * Math.min(1, width / 700), span = width + 240 * s;
-    const left = (((x * width - now * 5 * size) % span) + span) % span - 200 * s;
-    [[40, 0, 70], [0, 16, 170], [26, 32, 110]].forEach(([dx, dy, w]) => {
-      c.beginPath();
-      c.roundRect(left + dx * s, y * height + dy * s, w * s, 12 * s, 6 * s);
-      c.fill();
-    });
-  }
+  tile(backdrop.sky, 0, height * SEA_LEVEL, travel * 0.12);
 }
 
 // El sol es un vinilo: gira con la canción y se detiene en pausa.
@@ -66,15 +86,19 @@ function record(time) {
   const r = Math.min(height * 0.42, width * 0.3);
   c.save();
   c.translate(width * 0.64, height * 0.56);
-  circle(0, 0, r, '#e5322d');
-  c.strokeStyle = '#b81f1f';
+  const light = c.createRadialGradient(0, 0, r * 0.9, 0, 0, r * 1.5);
+  light.addColorStop(0, 'rgba(255, 240, 180, 0.55)');
+  light.addColorStop(1, 'rgba(255, 240, 180, 0)');
+  circle(0, 0, r * 1.5, light);
+  circle(0, 0, r, '#fff0b8');
+  c.strokeStyle = '#ffd88f';
   c.lineWidth = Math.max(1, r * 0.012);
   for (let ring = 0.46; ring < 0.97; ring += 0.085) {
     c.beginPath();
     c.arc(0, 0, r * ring, 0, Math.PI * 2);
     c.stroke();
   }
-  c.fillStyle = '#ff6a55'; // el brillo no gira, como en un disco real
+  c.fillStyle = '#fffbe6'; // el brillo no gira, como en un disco real
   for (const from of [-2.5, 0.64]) {
     c.beginPath();
     c.arc(0, 0, r * 0.95, from, from + 0.32);
@@ -82,7 +106,7 @@ function record(time) {
     c.fill();
   }
   c.rotate(calm.matches ? 0 : time * 3.49); // 33 rpm
-  circle(0, 0, r * 0.35, '#ffd400');
+  circle(0, 0, r * 0.35, '#f27d7c');
   c.fillStyle = '#1b1446';
   c.fillRect(-r * 0.2, -r * 0.2, r * 0.4, r * 0.05);
   c.fillRect(-r * 0.13, -r * 0.11, r * 0.26, r * 0.03);
@@ -108,8 +132,8 @@ function paint() {
   const sea = height * SEA_LEVEL;
   const button = Math.max(16, width * 0.04) + (width <= 640 ? 64 : 84);
   const boatX = button + 72 * scale + 6;
-  const contact = boatX + 128 * scale; // centro del iceberg al momento de chocar
-  const speed = Math.max(3, (width - contact - 60 * scale) / scene.duration); // px por segundo
+  const contact = boatX + 150 * scale; // centro del iceberg al momento de chocar
+  const speed = Math.max(3, (width - contact - 75 * scale) / scene.duration); // px por segundo
   const time = scene.time();
 
   // Promedia lo que cabe en unos 14 px; si no, en pantallas chicas la línea sale rasposa.
@@ -127,31 +151,49 @@ function paint() {
   };
   const wave = layer => {
     const line = new Path2D(), body = new Path2D();
-    body.moveTo(0, height);
+    body.moveTo(0, full);
     for (let x = 0; x <= width + 3; x += 3) {
       const y = waveY(layer, x);
       line.lineTo(x, y);
       body.lineTo(x, y);
     }
-    body.lineTo(width + 3, height);
+    body.lineTo(width + 3, full);
     c.fillStyle = layer.color;
     c.fill(body);
-    c.strokeStyle = '#fff';
-    c.lineWidth = layer.band === 0 ? 5 : 2;
+    if (layer.band === 0) underwater(body);
+    c.strokeStyle = '#fff7d7';
+    c.lineWidth = layer.band === 0 ? 5 : 1.5;
     c.lineJoin = 'round';
     c.stroke(line);
   };
 
-  sky(now);
+  // Dentro del agua se ve la textura, la parte hundida del iceberg y la oscuridad del fondo.
+  const underwater = body => {
+    const top = sea - height * 0.16;
+    c.save();
+    c.clip(body);
+    tile(backdrop.water, top, full - top, time * speed * 0.6);
+    draw(c, 'iceberg', { ...iceberg, alpha: iceberg.alpha * 0.5 });
+    const deep = c.createLinearGradient(0, sea, 0, height * 1.12);
+    deep.addColorStop(0, 'rgba(8, 57, 86, 0)');
+    deep.addColorStop(1, 'rgba(8, 57, 86, 0.74)');
+    c.fillStyle = deep;
+    c.fillRect(0, top, width, full - top);
+    c.restore();
+  };
+
+  sky(time * speed);
   record(time);
   wave(LAYERS[0]);
   wave(LAYERS[1]);
 
   const won = scene.ending === 'win';
-  draw(c, 'iceberg', {
+  const iceberg = {
     x: contact + (scene.duration - time) * speed,
-    y: sea + (won ? since * since * 260 * scale : 0), scale, seconds: now,
-  });
+    y: sea + 21 * scale + (won ? since * since * 420 * scale : 0), scale, seconds: now,
+    alpha: won ? Math.max(0, 1 - since / 1.4) : 1,
+  };
+  draw(c, 'iceberg', iceberg);
 
   const front = LAYERS[2], reach = 34 * scale;
   const bow = waveY(front, boatX + reach), stern = waveY(front, boatX - reach);

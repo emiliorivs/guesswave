@@ -4,13 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Guesswave</title>
-<meta name="theme-color" content="#ff9dbd">
+<meta name="theme-color" content="#9871cd">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;600;800&family=Shrikhand&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<canvas id="sea" role="img" aria-label="Barco navegando sobre la onda de la canción, con un iceberg al final"></canvas>
 <header>
   <h1 aria-label="Guesswave"><span>G</span><span>u</span><span>e</span><span>s</span><span>s</span><span>w</span><span>a</span><span>v</span><span>e</span></h1>
   <p id="hud" hidden><span id="hud-song"></span><span id="hud-dots" aria-hidden="true"></span><span id="hud-streak"></span><strong id="hud-score"></strong></p>
@@ -18,7 +19,6 @@
 
 <main>
   <section id="player" aria-label="Reproductor">
-    <canvas id="sea" role="img" aria-label="Barco navegando sobre la onda de la canción, con un iceberg al final"></canvas>
     <button id="play" type="button" aria-label="Reproducir canción" hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5v14l11-7z"/><path class="i-pause" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
     </button>

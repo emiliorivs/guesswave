@@ -14,6 +14,8 @@ export const COUNTRY = 'MX';
 //   loop   = false para que la animación se detenga en el último cuadro
 export const ART = {
   boat: null,
-  iceberg: null,
+  iceberg: { src: 'assets/iceberg.svg', width: 210 },
   shark: null,
 };
+// Fondos: se repiten en espejo hacia los lados mientras el barco avanza.
+export const BACKDROP = { sky: 'assets/sky.webp', water: 'assets/water.webp' };
