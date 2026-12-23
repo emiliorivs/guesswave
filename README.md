@@ -6,13 +6,23 @@ Adivina la canción antes de que el barco choque con el iceberg. La ola es el au
 - **Se acaba el tiempo:** chocas con el iceberg.
 - **Te equivocas:** te come el tiburón.
 
-## Correrlo
+**Jugar:** https://emiliorivs.github.io/guesswave/
 
-```
-python -m http.server 8123
-```
+## Cómo colaborar
 
-Abre http://localhost:8123. No hay nada que compilar. Pruebas: `npm test`.
+No hay que instalar nada: todo se puede hacer desde esta página de GitHub, después de aceptar la invitación al proyecto.
+
+**Subir arte**
+1. Entra a la carpeta [`assets`](https://github.com/emiliorivs/guesswave/tree/main/assets).
+2. Elige **Add file → Upload files** y arrastra las imágenes.
+3. Escribe qué cambiaste y pulsa **Commit changes**.
+4. Si la imagen es nueva, actívala en `js/config.js` (abajo dice cómo).
+
+**Cambiar un archivo:** ábrelo, pulsa el lápiz, edita y pulsa **Commit changes**. Para editar varios a la vez, abre https://github.dev/emiliorivs/guesswave.
+
+Cada cambio guardado en `main` se publica solo en el link del juego en uno o dos minutos. Si algo se rompe, el historial guarda todas las versiones anteriores.
+
+**Con Git en tu computadora:** haz `git pull` antes de empezar, para no pisar el trabajo del otro. Para probar sin publicar, corre `python -m http.server 8123` y abre http://localhost:8123. Pruebas: `npm test`.
 
 ## Arte y animaciones
 
