@@ -17,7 +17,7 @@ export const PUBLIC_URL = 'https://emiliorivs.github.io/guesswave/'; // para las
 //   loop   = false para que la animación se detenga en el último cuadro
 export const ART = {
   boat: null,
-  iceberg: { src: 'assets/iceberg.svg', width: 210 },
+  iceberg: { src: 'assets/iceberg.svg', width: 340 },
   shark: null,
 };
 // Fondos: se repiten en espejo hacia los lados mientras el barco avanza.

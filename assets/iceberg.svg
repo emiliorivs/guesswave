@@ -1,1 +1,17 @@
-<svg width="400" height="400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><path fill="#88dae9" d="M5 80L30 44 51 39 78 5 116 24 135 52 157 39 195 80 165 128 144 135 108 192 67 150 40 143Z"/><path fill="#fff9ef" d="M5 80L30 44 51 39 78 5 116 24 135 52 157 39 195 80 153 65 123 74 90 39 55 75Z"/><path fill="#c2f6ff" d="M78 5L90 39 55 75 35 79 51 39ZM157 39L153 65 123 74Z"/><path fill="#759bdc" d="M78 5L116 24 135 52 123 74 90 39ZM157 39L195 80 153 65Z"/><path fill="#3186be" d="M5 80L55 75 108 192 67 150 40 143ZM123 74L195 80 165 128 144 135 108 192Z"/><path fill="#61bfdf" d="M55 75L123 74 108 192Z"/><path fill="#a4e8fa" d="M55 75L90 39 123 74 89 118Z"/></svg>
+<svg width="680" height="800" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 400" stroke-width=".8" stroke-linejoin="round">
+<!-- La línea del agua va en y=175 -->
+<g fill="#fff9ef" stroke="#fff9ef"><path d="M38 132L66 118 92 128ZM66 118L88 66 92 128ZM88 66L112 52 134 92ZM112 52L146 8 156 70 134 92ZM214 92L236 58 248 112Z"/></g>
+<g fill="#c2f6ff" stroke="#c2f6ff"><path d="M12 185L38 132 70 190ZM88 66L134 92 92 128ZM134 92L156 70 168 128ZM214 92L248 112 218 132ZM236 58L258 70 248 112Z"/></g>
+<g fill="#a4e8fa" stroke="#a4e8fa"><path d="M38 132L92 128 70 190ZM134 92L168 128 128 178ZM218 132L248 112 236 180Z"/></g>
+<g fill="#88dae9" stroke="#88dae9"><path d="M92 128L134 92 128 178ZM190 78L214 92 218 132ZM218 132L236 180 180 192Z"/></g>
+<g fill="#61bfdf" stroke="#61bfdf"><path d="M92 128L128 178 70 190ZM190 78L218 132 168 128ZM168 128L180 192 128 178ZM248 112L284 192 236 180Z"/></g>
+<g fill="#759bdc" stroke="#759bdc"><path d="M146 8L172 34 156 70ZM258 70L276 116 248 112ZM276 116L302 130 284 192Z"/></g>
+<g fill="#5f86cf" stroke="#5f86cf"><path d="M172 34L190 78 168 128 156 70ZM248 112L276 116 284 192Z"/></g>
+<path fill="#4fa3d6" stroke="#4fa3d6" d="M168 128L218 132 180 192Z"/>
+<path fill="#4a74c0" stroke="#4a74c0" d="M302 130L330 185 284 192Z"/>
+<g fill="#88dae9" stroke="#88dae9"><path d="M12 185L70 190 84 268 40 246ZM128 178L180 192 142 262Z"/></g>
+<g fill="#61bfdf" stroke="#61bfdf"><path d="M70 190L128 178 142 262 84 268ZM180 192L236 180 222 258Z"/></g>
+<g fill="#4fa3d6" stroke="#4fa3d6"><path d="M84 268L142 262 138 338 96 316ZM180 192L222 258 176 392 142 262Z"/></g>
+<g fill="#3186be" stroke="#3186be"><path d="M142 262L176 392 138 338ZM236 180L284 192 276 262 222 258ZM222 258L276 262 262 308 222 330Z"/></g>
+<g fill="#2a6ca8" stroke="#2a6ca8"><path d="M284 192L330 185 312 236 276 262ZM222 258L222 330 176 392Z"/></g>
+</svg>

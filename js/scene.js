@@ -56,7 +56,8 @@ function moveBars(now) {
   if (bars.length !== count) { bars = new Float32Array(count); target = new Float32Array(count); }
   const passed = Math.min(0.1, now - painted);
   painted = now;
-  readSpectrum(target);
+  if (scene.ending) target.fill(0); // al terminar se calma, para que la ola no tape el final
+  else readSpectrum(target);
   for (let i = 0; i < count; i++) {
     bars[i] += (target[i] - bars[i]) * (1 - Math.exp(-passed * (target[i] > bars[i] ? 30 : 9))); // sube rápido, baja suave
   }
@@ -151,8 +152,8 @@ function paint() {
   const scale = Math.min(1.25, Math.max(0.65, width / 900, Math.min(0.9, height / 560)));
   const sea = height * SEA_LEVEL;
   const boatX = Math.max(16, width * 0.04) + (width <= 640 ? 64 * scale : 90 + 72 * scale); // en pantallas anchas deja libre el reloj
-  const contact = boatX + 150 * scale; // centro del iceberg al momento de chocar
-  const speed = Math.max(3, (width - contact - 75 * scale) / scene.duration); // px por segundo
+  const contact = boatX + 212 * scale; // centro del iceberg al momento de chocar
+  const speed = Math.max(3, (width - contact - 105 * scale) / scene.duration); // px por segundo
   const time = scene.time();
 
   const passed = moveBars(real);
@@ -205,7 +206,7 @@ function paint() {
   iceX = iceX === null || Math.abs(spot - iceX) < 8 ? spot : iceX + (spot - iceX) * glide;
   const iceberg = {
     x: iceX,
-    y: sea + 21 * scale + (won ? since * since * 420 * scale : 0), scale, seconds: now,
+    y: sea + 25 * scale + (won ? since * since * 420 * scale : 0), scale, seconds: now,
     alpha: won ? Math.max(0, 1 - since / 1.4) : 1,
   };
   draw(c, 'iceberg', iceberg);
@@ -231,8 +232,8 @@ function paint() {
   if (scene.ending === 'shark' && since < 1.5) {
     const p = since / 1.5; // salta desde el agua, muerde a la mitad y vuelve a caer
     draw(c, 'shark', {
-      x: boatX + (p - 0.45) * 170 * scale,
-      y: sea + 150 * scale - Math.sin(p * Math.PI) * 205 * scale,
+      x: boatX + ((p - 0.45) * 170 - (width > 640 ? 70 : 20)) * scale, // la boca cae sobre el barco
+      y: sea - rise + 150 * scale - Math.sin(p * Math.PI) * 205 * scale,
       angle: (p - 0.5) * 1.8, scale: scale * 1.15, seconds: since,
     });
   }
