@@ -8,6 +8,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const player = document.getElementById('player');
 // height: alto de la escena. full: alto de toda la página, porque el agua sigue detrás del panel.
 let width = 0, height = 0, full = 0;
+let goal = 0; // alto al que se dirige height: el mar se desliza en vez de saltar
 
 const backdrop = {};
 for (const [name, src] of Object.entries(BACKDROP)) {
@@ -17,8 +18,10 @@ for (const [name, src] of Object.entries(BACKDROP)) {
 
 const resize = new ResizeObserver(() => {
   const ratio = Math.min(2, devicePixelRatio || 1);
+  const turned = width !== canvas.clientWidth;
   width = canvas.clientWidth;
-  height = player.clientHeight;
+  goal = player.clientHeight;
+  if (turned || calm.matches) height = goal;
   full = canvas.clientHeight;
   canvas.width = width * ratio;
   canvas.height = full * ratio;
@@ -45,6 +48,7 @@ const TALLEST = 0.42; // alto máximo respecto a la escena
 const TALLEST_PX = 260; // tope, para que en celular las olas no lleguen al marcador
 let step = 13; // px entre puntos: más juntos en pantallas chicas, para que quepan varias olas
 let bars = new Float32Array(0), target = new Float32Array(0), painted = 0, tilt = 0, rise = 0;
+let iceX = null, seen = 1; // iceberg y barco también vuelven poco a poco al cambiar de canción
 
 function moveBars(now) {
   step = Math.min(13, Math.max(6.5, width / 60));
@@ -141,6 +145,8 @@ function paint() {
   const real = performance.now() / 1000;
   const now = calm.matches ? 0 : real;
   const since = scene.ending ? real - scene.endedAt : 0;
+  const glide = calm.matches ? 1 : 1 - Math.exp(-Math.min(0.1, real - painted) * 6);
+  height += Math.abs(goal - height) < 0.5 ? goal - height : (goal - height) * glide;
   // En celular las figuras crecen si la escena es alta, y se encogen con el teclado abierto.
   const scale = Math.min(1.25, Math.max(0.65, width / 900, Math.min(0.9, height / 560)));
   const sea = height * SEA_LEVEL;
@@ -195,8 +201,10 @@ function paint() {
   record(time);
 
   const won = scene.ending === 'win';
+  const spot = contact + (scene.duration - time) * speed;
+  iceX = iceX === null || Math.abs(spot - iceX) < 8 ? spot : iceX + (spot - iceX) * glide;
   const iceberg = {
-    x: contact + (scene.duration - time) * speed,
+    x: iceX,
     y: sea + 21 * scale + (won ? since * since * 420 * scale : 0), scale, seconds: now,
     alpha: won ? Math.max(0, 1 - since / 1.4) : 1,
   };
@@ -216,6 +224,8 @@ function paint() {
     if (since > 1.6) boat.alpha = 0;
   }
   if (scene.ending === 'shark' && since > 0.65) boat.alpha = 0;
+  seen = boat.alpha === 0 ? 0 : seen + (1 - seen) * glide;
+  boat.alpha = seen;
   draw(c, 'boat', boat);
 
   if (scene.ending === 'shark' && since < 1.5) {

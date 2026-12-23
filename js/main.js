@@ -20,6 +20,7 @@ let round = null;  // canción actual: { song, duration, sound }
 
 function show(view) {
   document.body.dataset.screen = view;
+  delete document.body.dataset.ending;
   document.querySelectorAll('#panel [data-view]').forEach(el => { el.hidden = el.dataset.view !== view; });
 }
 
@@ -125,7 +126,7 @@ async function startRound() {
   scene.time = sound.time;
   $('play').hidden = true;
   $('clock').hidden = false;
-  $('round-note').textContent = 'Al elegir una canción, esa es tu respuesta.';
+  $('round-note').textContent = '';
   enable(true);
   tick(current);
   // En celular no se abre el teclado al empezar, para no tapar la ola.
@@ -156,6 +157,15 @@ picker.onPick = choice => {
   if (round?.sound) finish(choice.id === round.song.id ? 'win' : 'shark');
 };
 
+// Al responder, la escena vuelve a su tamaño para ver el final y el buscador se desvanece donde estaba.
+function leaveSearch() {
+  const bar = $('searchbar'), from = bar.getBoundingClientRect().top;
+  delete document.body.dataset.typing;
+  document.body.dataset.ending = '';
+  const moved = from - bar.getBoundingClientRect().top;
+  bar.animate([{ opacity: 1, translate: `0 ${moved}px` }, { opacity: 0, translate: `0 ${moved}px` }], { duration: 300, easing: 'ease-out' });
+}
+
 function finish(ending) {
   if (!round) return;
   const { song, sound, duration } = round, current = game, { index } = current;
@@ -165,6 +175,7 @@ function finish(ending) {
   scene.time = () => stoppedAt;
   endWith(ending);
   enable(false);
+  leaveSearch();
   $('clock').hidden = true;
   game.results[game.index] = ending === 'win' ? 'won' : 'lost';
 
@@ -188,10 +199,9 @@ function finish(ending) {
   room?.result({ index, points, ending });
   $('next').textContent = game.index + 1 < game.songs.length ? 'Siguiente canción' : 'Ver resultado';
   setTimeout(() => {
-    delete document.body.dataset.typing;
     if (game !== current || current.index !== index) return;
     show('result');
-    if (!room) $('next').focus();
+    if (!room) $('next').focus({ preventScroll: true });
     countUp($('result-points'), points, n => {
       $('result-points').textContent = `+${n} puntos`;
       $('hud-score').textContent = `${before + n} pts`;
