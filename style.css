@@ -1,6 +1,6 @@
-/* Paleta: blanco para lo que se toca y azul noche para el texto. El color lo ponen el cielo, el agua y el vinilo;
-   --coral sale del centro del vinilo y solo marca detalles. */
-:root { --ink:#1b1446; --deep:#083956; --foam:#fff; --coral:#ff6b6b; --gutter:max(16px,4vw); }
+/* Paleta de cartel de concierto: pocas tintas, planas y con contorno grueso. --hot = lo que se toca,
+   --gold = puntos y aciertos, --ink = contornos y botones secundarios. */
+:root { --ink:#1b1446; --deep:#083956; --foam:#fff; --hot:#ff5a3c; --gold:#ffc23d; --line:3px; --gutter:max(16px,4vw); }
 * { box-sizing:border-box; min-width:0; }
 [hidden] { display:none !important; }
 body { margin:0; min-height:100dvh; position:relative; background:var(--deep); color:var(--foam); font:1.0625rem/1.5 Gabarito,"Trebuchet MS",sans-serif; }
@@ -28,8 +28,8 @@ h1 span:nth-child(9) { transform:translateY(-.08em) rotate(3deg); }
 #hud-score { font-size:1.5rem; font-weight:800; }
 #hud-dots { display:flex; gap:.35rem; }
 #hud-dots i { width:.9rem; height:.9rem; border:2px solid var(--ink); border-radius:50%; }
-#hud-dots .now { background:radial-gradient(circle, var(--coral) 25%, var(--ink) 30%); }
-#hud-dots .won { background:var(--foam); }
+#hud-dots .now { background:radial-gradient(circle, var(--hot) 25%, var(--ink) 30%); }
+#hud-dots .won { background:var(--gold); }
 #hud-dots .lost { background:var(--ink); }
 
 #player { position:relative; height:clamp(300px,52vh,620px); }
@@ -39,8 +39,8 @@ h1 span:nth-child(9) { transform:translateY(-.08em) rotate(3deg); }
 
 #start > label { max-width:26rem; }
 
-/* Play: un disco blanco con un halo que respira. Ocupa el lugar del buscador hasta que empieza la canción. */
-#play { justify-self:center; display:grid; place-items:center; width:5.75rem; height:5.75rem; margin:.75rem; padding:0; border-radius:50%; box-shadow:0 0 0 .7rem rgb(255 255 255 / .22); animation:breathe 2.4s ease-in-out infinite; }
+/* Play: un disco de tinta plana con un halo que respira. Ocupa el lugar del buscador hasta que empieza la canción. */
+#play { justify-self:center; display:grid; place-items:center; width:5.75rem; height:5.75rem; margin:.75rem; padding:0; border-width:5px; border-radius:50%; box-shadow:0 0 0 .7rem rgb(255 255 255 / .22); animation:breathe 2.4s ease-in-out infinite; }
 #play svg { width:3rem; fill:var(--ink); stroke:var(--ink); stroke-width:2; stroke-linejoin:round; }
 #play:disabled { animation:none; }
 #play:not([hidden]) ~ #searchbar { display:none; }
@@ -51,14 +51,14 @@ h1 span:nth-child(9) { transform:translateY(-.08em) rotate(3deg); }
 #panel { max-width:64rem; margin:auto; padding:1.25rem var(--gutter) 3rem; }
 form { display:grid; gap:1.25rem; }
 label { display:grid; gap:.3rem; font-weight:600; }
-input:not([type=range]) { width:100%; min-height:3.25rem; padding:.5rem .9rem; border:0; border-radius:4px; background:var(--foam); color:var(--ink); font:600 1.2rem Gabarito,"Trebuchet MS",sans-serif; }
+input:not([type=range]) { width:100%; min-height:3.25rem; padding:.5rem .9rem; border:var(--line) solid var(--ink); border-radius:4px; background:var(--foam); color:var(--ink); font:600 1.2rem Gabarito,"Trebuchet MS",sans-serif; }
 input:disabled { background:#b9d3dc; }
 .actions { display:flex; flex-wrap:wrap; align-items:center; gap:.75rem 1.5rem; }
-button { min-height:3.25rem; padding:.5rem 1.75rem; border:0; border-radius:2rem; background:var(--foam); color:var(--ink); font:800 1.2rem Gabarito,"Trebuchet MS",sans-serif; cursor:pointer; }
+button { min-height:3.25rem; padding:.4rem 1.75rem; border:var(--line) solid var(--ink); border-radius:2rem; background:var(--hot); color:var(--ink); font:400 1.3rem/1.2 Shrikhand,Georgia,serif; cursor:pointer; }
 @media (hover:hover) { button:not(#mute, .clear, .quiet):hover:not(:disabled) { scale:1.03; } }
 button:not(.clear, .quiet):active:not(:disabled) { scale:.97; }
 button:disabled { opacity:.45; cursor:default; }
-button.quiet { padding-inline:0; background:none; box-shadow:none; color:var(--foam); font-weight:600; text-decoration:underline; text-underline-offset:.25em; }
+button.quiet { padding-inline:0; border:0; background:none; font:600 1.2rem Gabarito,"Trebuchet MS",sans-serif; box-shadow:none; color:var(--foam); font-weight:600; text-decoration:underline; text-underline-offset:.25em; }
 button.quiet:not(#play, :disabled):hover { background:none; color:var(--foam); }
 :focus-visible { outline:4px solid var(--foam); outline-offset:3px; }
 a { color:var(--foam); text-underline-offset:.25em; }
@@ -70,7 +70,7 @@ a { color:var(--foam); text-underline-offset:.25em; }
 #guess { min-height:19.5rem; align-content:start; gap:.75rem; }
 .combobox input { min-height:3.5rem; padding:.5rem 3.5rem .5rem 3.4rem; border-radius:2rem; }
 .combobox input::placeholder { color:#5b6b86; opacity:1; }
-.clear { position:absolute; right:.4rem; top:.4rem; display:grid; place-items:center; width:2.75rem; min-height:2.75rem; padding:0; background:none; box-shadow:none; }
+.clear { position:absolute; right:.4rem; top:.4rem; display:grid; place-items:center; width:2.75rem; min-height:2.75rem; padding:0; border:0; background:none; box-shadow:none; }
 .clear svg { width:1.25rem; }
 .options, .no-options { position:absolute; inset:calc(100% + .5rem) 0 auto; z-index:2; background:#062a41; border-radius:14px; }
 .options { max-height:15rem; margin:0; padding:.4rem; overflow-y:auto; overscroll-behavior:contain; list-style:none; scrollbar-color:#5f93a8 transparent; }
@@ -82,7 +82,7 @@ a { color:var(--foam); text-underline-offset:.25em; }
 .options strong, .options span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .options strong { font-weight:600; }
 .options span { color:#b9d3dc; font-size:.95rem; }
-mark { background:none; color:#ff9d97; }
+mark { background:none; color:var(--gold); }
 
 #start + form { margin-top:2rem; }
 #code { width:9rem; text-transform:uppercase; letter-spacing:.12em; }
@@ -93,7 +93,7 @@ mark { background:none; color:#ff9d97; }
 #ball > div { display:grid; gap:.3rem; max-width:26rem; }
 #ball > p { max-width:38rem; }
 [data-screen=ball] #panel { min-height:26rem; }
-#modes [value=join] ~ [value=solo], [value=create], [value=ball], #join button { background:none; box-shadow:inset 0 0 0 2.5px var(--foam); color:var(--foam); }
+#modes [value=join] ~ [value=solo], [value=create], [value=ball], #join button { background:var(--ink); color:var(--foam); }
 [data-view=lobby], [data-view=podium] { display:grid; gap:1rem; justify-items:start; }
 #lobby-code { font:800 clamp(2.75rem,9vw,4.5rem)/1 Gabarito,"Trebuchet MS",sans-serif; letter-spacing:.12em; user-select:all; }
 #lobby-note { overflow-wrap:anywhere; }
@@ -136,7 +136,7 @@ mark { background:none; color:#ff9d97; }
 [data-view=result] > div { display:grid; flex:1; gap:.5rem; }
 h2 { font-size:clamp(1.9rem,5vw,3.25rem); }
 #result-song { font-size:1.25rem; }
-#result-points { justify-self:start; transform-origin:left center; font-variant-numeric:tabular-nums; color:var(--foam); font-size:1.5rem; font-weight:800; }
+#result-points { justify-self:start; transform-origin:left center; font-variant-numeric:tabular-nums; color:var(--gold); font-size:1.6rem; font-weight:800; }
 
 #board-head span { display:inline-block; text-align:right; }
 [data-view=board], [data-view=error] { display:grid; justify-items:start; gap:1.25rem; }
@@ -166,7 +166,7 @@ tr.mine td { background:var(--foam); color:var(--ink); }
   /* Con el teclado abierto, el buscador sube y la escena se encoge para que quepan las opciones. */
   [data-screen=round][data-typing] #player { height:200px; }
   [data-typing] #clock, [data-typing] #sound { top:76px; }
-  [data-typing] #clock { font-size:2rem; }
+  [data-typing] #clock { left:33%; font-size:2rem; } /* al lado del barco */
 
   [data-view=result] { display:grid; grid-template-columns:auto 1fr; gap:.5rem 0; }
   [data-view=result] > div { display:contents; }

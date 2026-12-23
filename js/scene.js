@@ -107,6 +107,7 @@ function record(time) {
   light.addColorStop(0, 'rgba(255, 240, 180, 0.55)');
   light.addColorStop(1, 'rgba(255, 240, 180, 0)');
   circle(0, 0, r * 1.5, light);
+  circle(0, 0, r + 4, '#1b1446');
   circle(0, 0, r, '#fff0b8');
   c.strokeStyle = '#ffd88f';
   c.lineWidth = Math.max(1, r * 0.012);
@@ -123,7 +124,8 @@ function record(time) {
     c.fill();
   }
   c.rotate(calm.matches ? 0 : time * 3.49); // 33 rpm
-  circle(0, 0, r * 0.35, '#f27d7c');
+  circle(0, 0, r * 0.35, '#1b1446');
+  circle(0, 0, r * 0.35 - 4, '#ff5a3c');
   c.fillStyle = '#1b1446';
   c.fillRect(-r * 0.2, -r * 0.2, r * 0.4, r * 0.05);
   c.fillRect(-r * 0.13, -r * 0.11, r * 0.26, r * 0.03);
@@ -156,10 +158,12 @@ function paint() {
   const time = scene.time();
 
   const passed = moveBars(real);
+  // Con el teclado abierto la escena es baja: olas más chicas, para que se lea el reloj.
+  const tallest = Math.min(height * TALLEST, TALLEST_PX) * Math.min(1, Math.max(0.3, (height - 120) / 200));
   const surface = Array.from({ length: bars.length + 1 }, (_, i) => {
     const loud = ROUND.reduce((sum, weight, k) => sum + weight * (bars[i + k - 3] ?? 0), 0);
     const swell = Math.sin(i * step * 0.019 + now * 0.9) * height * 0.018; // vaivén, también sin música
-    return sea - swell - loud * Math.min(height * TALLEST, TALLEST_PX);
+    return sea - swell - loud * tallest;
   });
   const waterAt = x => {
     const p = Math.max(0, Math.min(surface.length - 1.001, x / step)), i = Math.floor(p);
@@ -191,10 +195,14 @@ function paint() {
     c.fillStyle = deep;
     c.fillRect(0, top, width, full - top);
     c.restore();
-    c.strokeStyle = '#ffffff';
-    c.lineWidth = 5;
+    // Espuma blanca entre dos líneas de tinta, como en un cartel.
+    const crest = trace(new Path2D(`M0 ${surface[0]}`));
     c.lineJoin = 'round';
-    c.stroke(trace(new Path2D(`M0 ${surface[0]}`)));
+    for (const [color, thick] of [['#1b1446', 13], ['#ffffff', 5]]) {
+      c.strokeStyle = color;
+      c.lineWidth = thick;
+      c.stroke(crest);
+    }
   };
 
   sky(time * speed);
