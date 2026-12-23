@@ -1,8 +1,5 @@
 // Todo lo que se ajusta sin tocar la lógica del juego.
-export const LEVELS = {
-  facil:   { label: 'Fácil',   seconds: 30, multiplier: 1 },
-  dificil: { label: 'Difícil', seconds: 15, multiplier: 1.5 },
-};
+export const SECONDS_PER_SONG = 20; // las muestras duran 30 como máximo
 export const SONGS_PER_GAME = 5;
 export const SCORE = { base: 100, speed: 100, streakStep: 25, streakMax: 100 };
 export const COUNTRY = 'MX';

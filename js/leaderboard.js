@@ -1,6 +1,6 @@
 // Guarda los puntajes en este navegador. Para un leaderboard en línea,
 // basta con reemplazar getTop y add: ya son async.
-const KEY = 'guesswave.scores';
+const KEY = 'guesswave.scores.20s';
 const LIMIT = 10;
 
 export async function getTop() {

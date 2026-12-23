@@ -78,17 +78,8 @@ export async function play(clip, seconds, onEnd) {
   source.start(began, 0, seconds);
   return {
     time: () => Math.min(seconds, ac.currentTime - began),
-    get paused() { return ac.state === 'suspended'; },
-    // Suspender el contexto congela también currentTime: reloj, ola e iceberg se detienen juntos.
-    pause: () => ac.suspend(),
-    resume: () => ac.resume(),
     stop() {
       source.onended = null;
-      if (ac.state === 'suspended') { // en pausa no hay nada que desvanecer
-        gain.disconnect();
-        source.stop();
-        return;
-      }
       gain.gain.setTargetAtTime(0, ac.currentTime, 0.08);
       source.stop(ac.currentTime + 0.5);
     },

@@ -30,7 +30,7 @@ resize.observe(player);
 
 // Lo que la escena necesita saber; main.js lo actualiza.
 // ending: null | 'win' | 'iceberg' | 'shark'
-export const scene = { bands: null, duration: 30, time: () => 0, ending: null, endedAt: 0 };
+export const scene = { bands: null, duration: 20, time: () => 0, ending: null, endedAt: 0 };
 
 export function endWith(ending) {
   scene.ending = ending;
@@ -81,7 +81,7 @@ function sky(travel) {
   tile(backdrop.sky, 0, height * SEA_LEVEL, travel * 0.12);
 }
 
-// El sol es un vinilo: gira con la canción y se detiene en pausa.
+// El sol es un vinilo: gira con la canción y se detiene al terminar.
 function record(time) {
   const r = Math.min(height * 0.42, width * 0.3);
   c.save();

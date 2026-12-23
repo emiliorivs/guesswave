@@ -20,8 +20,8 @@ test('rechaza si falla la canción o el artista', () => {
 test('usa alias', () => {
   assert.ok(isCorrect({ title: 'Hips', artist: 'Guns N Roses', artistAliases: ['GNR'] }, 'hips', 'gnr'));
 });
-test('puntos: rapidez, racha con tope y multiplicador', () => {
-  assert.equal(pointsFor({ remaining: 30, duration: 30, streak: 0, multiplier: 1 }), 200);
-  assert.equal(pointsFor({ remaining: 0, duration: 30, streak: 2, multiplier: 1 }), 150);
-  assert.equal(pointsFor({ remaining: 15, duration: 15, streak: 99, multiplier: 1.5 }), 450);
+test('puntos: rapidez y racha con tope', () => {
+  assert.equal(pointsFor({ remaining: 20, duration: 20, streak: 0 }), 200);
+  assert.equal(pointsFor({ remaining: 0, duration: 20, streak: 2 }), 150);
+  assert.equal(pointsFor({ remaining: 20, duration: 20, streak: 99 }), 300);
 });

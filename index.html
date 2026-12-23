@@ -20,16 +20,15 @@
 <main>
   <section id="player" aria-label="Reproductor">
     <button id="play" type="button" aria-label="Reproducir canción" hidden>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5v14l11-7z"/><path class="i-pause" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
     </button>
     <span id="clock" hidden></span>
   </section>
 
   <section id="panel">
     <form id="start" data-view="menu">
-      <p>Escucha la canción y escribe el título y el artista antes de chocar con el iceberg. Si te equivocas, te come el tiburón. Puedes pausar para escribir.</p>
+      <p>Tienes 20 segundos para escribir el título y el artista antes de chocar con el iceberg. Si te equivocas, te come el tiburón. No hay pausa.</p>
       <label>Tu nombre <input id="name" maxlength="16" required autocomplete="nickname"></label>
-      <fieldset><legend>Nivel</legend><div id="levels"></div></fieldset>
       <p class="actions"><button>Zarpar</button>
       <button type="button" id="show-board" class="quiet">Ver leaderboard</button></p>
     </form>
@@ -56,7 +55,7 @@
       <h2 id="board-head">Leaderboard</h2>
       <p id="board-empty">Todavía no hay puntajes. Juega la primera partida.</p>
       <table id="board">
-        <thead><tr><th>#</th><th>Jugador</th><th>Nivel</th><th>Puntos</th></tr></thead>
+        <thead><tr><th>#</th><th>Jugador</th><th>Puntos</th></tr></thead>
         <tbody></tbody>
       </table>
       <button id="again" type="button">Jugar</button>
