@@ -187,7 +187,7 @@ function paint() {
     draw(c, 'iceberg', { ...iceberg, alpha: iceberg.alpha * 0.5 });
     const deep = c.createLinearGradient(0, sea, 0, height * 1.12);
     deep.addColorStop(0, 'rgba(8, 57, 86, 0)');
-    deep.addColorStop(1, 'rgba(8, 57, 86, 0.74)');
+    deep.addColorStop(1, 'rgba(8, 57, 86, 0.45)');
     c.fillStyle = deep;
     c.fillRect(0, top, width, full - top);
     c.restore();
