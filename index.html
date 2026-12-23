@@ -37,6 +37,7 @@
       <label>Tu nombre <input id="name" maxlength="16" required autocomplete="nickname"></label>
       <p class="actions" id="modes"><button value="solo">Jugar solo</button>
       <button value="create">Crear partida en línea</button>
+      <button value="ball">¿Who Knows More Ball?</button>
       <button type="button" id="show-board" class="quiet">Ver leaderboard</button></p>
     </form>
 
@@ -46,7 +47,28 @@
       <button>Unirme</button></p>
     </form>
 
+    <form id="ball" data-view="ball" autocomplete="off">
+      <h2>¿Who Knows More Ball?</h2>
+      <p>Elige un artista. Son 5 rondas con sus canciones: la primera es de las más conocidas y la última, de las menos conocidas.</p>
+      <div>
+        <label for="artist">Artista</label>
+        <div id="artistbar" class="combobox">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+          <input id="artist" type="text" role="combobox" aria-expanded="false" aria-controls="artists" aria-autocomplete="list" placeholder="Busca un artista" autocapitalize="off" autocorrect="off" spellcheck="false">
+          <button class="clear" type="button" aria-label="Borrar artista" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+          <ul id="artists" class="options" role="listbox" aria-label="Artistas" hidden></ul>
+          <p class="no-options" hidden>Ese artista todavía no está. Por ahora puedes jugar con Frank Ocean.</p>
+        </div>
+      </div>
+      <p class="actions"><button value="solo">Empezar</button>
+      <button value="create">Crear partida en línea</button>
+      <button id="ball-back" type="button" class="quiet">Volver</button></p>
+    </form>
+
     <div data-view="lobby">
+      <p id="lobby-mode" hidden></p>
       <p>Código de la partida</p>
       <h2 id="lobby-code"></h2>
       <p class="actions"><button id="share" type="button">Copiar invitación</button>
@@ -57,14 +79,14 @@
     </div>
 
     <form id="guess" data-view="round" autocomplete="off">
-      <div id="searchbar">
+      <div id="searchbar" class="combobox">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
         <input id="search" type="text" role="combobox" aria-label="Busca la canción o el artista" aria-expanded="false" aria-controls="options" aria-autocomplete="list" placeholder="Canción o artista" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
-        <button id="clear-search" type="button" aria-label="Borrar búsqueda" hidden>
+        <button class="clear" type="button" aria-label="Borrar búsqueda" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
-        <ul id="options" role="listbox" aria-label="Canciones" hidden></ul>
-        <p id="no-options" hidden>No hay canciones con ese nombre. Prueba con el artista.</p>
+        <ul id="options" class="options" role="listbox" aria-label="Canciones" hidden></ul>
+        <p class="no-options" hidden>No hay canciones con ese nombre. Prueba con el artista.</p>
       </div>
       <p id="round-note" role="status"></p>
     </form>
@@ -111,7 +133,7 @@
 <script type="module">
 // Pregunta si cada archivo cambió antes de abrir el juego. Sin esto, el navegador puede
 // mezclar archivos viejos con nuevos durante unos 10 minutos después de publicar.
-const files = ['art.js', 'audio.js', 'config.js', 'count.js', 'host.js', 'leaderboard.js', 'main.js', 'picker.js', 'relay.js', 'repertoire.js', 'room.js', 'scene.js', 'score.js', 'search.js', 'volume.js'];
+const files = ['art.js', 'audio.js', 'ball.js', 'combobox.js', 'config.js', 'count.js', 'host.js', 'leaderboard.js', 'main.js', 'picker.js', 'relay.js', 'repertoire.js', 'room.js', 'scene.js', 'score.js', 'search.js', 'volume.js'];
 const check = Promise.allSettled(files.map(file => fetch(`js/${file}`, { cache: 'no-cache' }).then(r => r.arrayBuffer())));
 await Promise.race([check, new Promise(done => setTimeout(done, 4000))]);
 import('./js/main.js');

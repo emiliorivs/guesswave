@@ -31,7 +31,7 @@ function heartbeat(tick, onWake) {
 }
 
 // onMessage recibe: players, round, go, end y closed.
-export async function createRoom(name, onMessage) {
+export async function createRoom(name, onMessage, artist = null) {
   const code = newCode(), topics = topicsOf(code);
   const guests = new Map(); // id → última vez que se supo de él
   let seq = 0, stages = [], players = null;
@@ -46,6 +46,7 @@ export async function createRoom(name, onMessage) {
     tell(numbered);
     queueMicrotask(() => onMessage(message));
   });
+  host.artist = artist;
 
   function receive({ type, from, ...data }) {
     if (typeof from !== 'string' || from.length > 40 || from === 'host') return;

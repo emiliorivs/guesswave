@@ -18,15 +18,24 @@ export function choose(all, count, recent, random = Math.random) {
   return picked;
 }
 
-export function recentIds() {
+// Una canción de cada nivel, de la más conocida a la menos conocida.
+export function chooseByLevel(all, recent, random) {
+  const levels = [...new Set(all.map(s => s.level))].sort((a, b) => a - b);
+  return levels.flatMap(level => choose(all.filter(s => s.level === level), 1, recent, random));
+}
+
+// artist: id del artista en "¿Who Knows More Ball?", que lleva su propia cuenta.
+const keyFor = artist => (artist ? `${KEY}.${artist}` : KEY);
+
+export function recentIds(artist) {
   try {
-    const ids = JSON.parse(localStorage.getItem(KEY));
+    const ids = JSON.parse(localStorage.getItem(keyFor(artist)));
     return Array.isArray(ids) ? ids : [];
   } catch { return []; }
 }
 
 // Guarda como máximo tres cuartas partes del repertorio, para que las primeras puedan volver.
-export function remember(ids, total) {
-  const list = [...recentIds().filter(id => !ids.includes(id)), ...ids].slice(-Math.floor(total * 0.75));
-  try { localStorage.setItem(KEY, JSON.stringify(list)); } catch { /* sin almacenamiento */ }
+export function remember(ids, total, artist) {
+  const list = [...recentIds(artist).filter(id => !ids.includes(id)), ...ids].slice(-Math.floor(total * 0.75));
+  try { localStorage.setItem(keyFor(artist), JSON.stringify(list)); } catch { /* sin almacenamiento */ }
 }

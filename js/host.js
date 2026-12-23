@@ -16,6 +16,7 @@ export class Host {
   #timer = null;
   #songIds = [];
   #index = -1;
+  artist = null; // { id, name } en "¿Who Knows More Ball?"
   state = 'lobby'; // lobby, loading, playing, resting, over
 
   constructor(emit, { set = (f, s) => setTimeout(f, s * 1000), clear = timer => clearTimeout(timer) } = {}) {
@@ -71,7 +72,7 @@ export class Host {
 
   close() { this.clear(this.#timer); }
 
-  #share() { this.emit({ type: 'players', players: this.players }); }
+  #share() { this.emit({ type: 'players', players: this.players, artist: this.artist }); }
 
   #wait(seconds, then) {
     this.clear(this.#timer);
@@ -95,7 +96,7 @@ export class Host {
     this.state = 'loading';
     for (const p of this.#players.values()) Object.assign(p, { ready: false, ending: null, points: 0 });
     this.#wait(WAIT.load, () => this.#go());
-    this.emit({ type: 'round', index: this.#index, songIds: this.#songIds, players: this.players });
+    this.emit({ type: 'round', index: this.#index, songIds: this.#songIds, artist: this.artist, players: this.players });
   }
 
   #go() {

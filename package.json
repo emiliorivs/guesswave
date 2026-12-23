@@ -1,1 +1,1 @@
-{ "name": "guesswave", "private": true, "type": "module", "scripts": { "test": "node --test tests/*.test.js", "songs": "node tools/build-songs.js && node tools/build-catalog.js" } }
+{ "name": "guesswave", "private": true, "type": "module", "scripts": { "test": "node --test tests/*.test.js", "songs": "node tools/build-songs.js && node tools/build-catalog.js", "ball": "node tools/build-ball.js" } }

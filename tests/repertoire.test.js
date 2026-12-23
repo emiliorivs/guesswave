@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { choose } from '../js/repertoire.js';
+import { readFileSync } from 'node:fs';
+import { choose, chooseByLevel } from '../js/repertoire.js';
 
 const all = Array.from({ length: 40 }, (_, i) => ({ id: i, artist: `a${i % 20}` }));
 test('no repite canciones hasta agotar las que no han salido, ni artista en la partida', () => {
@@ -14,4 +15,16 @@ test('no repite canciones hasta agotar las que no han salido, ni artista en la p
 });
 test('completa la partida aunque haya pocos artistas', () => {
   assert.equal(choose([{ id: 1, artist: 'x' }, { id: 2, artist: 'x' }], 2, []).length, 2);
+});
+test('Who Knows More Ball: una canción por nivel, de más a menos conocida, sin repetir', () => {
+  for (const { name, songs } of JSON.parse(readFileSync(new URL('../ball.json', import.meta.url), 'utf8'))) {
+    assert.equal(new Set(songs.map(s => s.id)).size, songs.length);
+    const recent = [];
+    for (let game = 0; game < Math.floor(songs.length / 5); game++) {
+      const picked = chooseByLevel(songs, recent);
+      assert.deepEqual(picked.map(s => s.level), [1, 2, 3, 4, 5], name);
+      picked.reduce((a, b) => (assert.ok(a.streams >= b.streams), b));
+      for (const s of picked) { assert.ok(!recent.includes(s.id), s.title); recent.push(s.id); }
+    }
+  }
 });

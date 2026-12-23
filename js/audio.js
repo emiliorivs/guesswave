@@ -1,5 +1,5 @@
-import { COUNTRY } from './config.js';
-import { choose, recentIds, remember } from './repertoire.js';
+import { COUNTRY, SONGS_PER_GAME } from './config.js';
+import { choose, chooseByLevel, recentIds, remember } from './repertoire.js';
 
 let ctx, master, analyser, volume = 1;
 function context() {
@@ -47,14 +47,20 @@ export function pop(pitch, last = false) {
 // Los navegadores solo dejan sonar audio después de un clic: se llama dentro de uno.
 export const unlock = () => { context(); wake(); };
 
-// Sin ids elige al azar; con ids carga esas, en ese orden.
-export async function pickSongs(count, ids) {
-  const res = await fetch('songs.json', { cache: 'no-cache' });
-  if (!res.ok) throw new Error('songs.json');
-  const all = await res.json();
-  const songs = ids ? ids.map(id => all.find(s => s.id === id)) : choose(all, count, recentIds());
-  if (songs.includes(undefined)) throw new Error('songs.json'); // versiones distintas del juego
-  remember(songs.map(s => s.id), all.length);
+// Sin ids elige las que toquen; con ids carga esas, en ese orden. Con artista solo usa sus canciones.
+export async function pickSongs({ ids, artist } = {}) {
+  let all = artist?.songs;
+  if (!all) {
+    const res = await fetch('songs.json', { cache: 'no-cache' });
+    if (!res.ok) throw new Error('songs.json');
+    all = await res.json();
+  }
+  const recent = recentIds(artist?.id);
+  const found = ids ? ids.map(id => all.find(s => s.id === id))
+    : artist ? chooseByLevel(all, recent) : choose(all, SONGS_PER_GAME, recent);
+  if (found.includes(undefined)) throw new Error('songs.json'); // versiones distintas del juego
+  remember(found.map(s => s.id), all.length, artist?.id);
+  const songs = found.map(song => ({ ...song }));
   // Las URLs de Apple pueden caducar: se piden frescas y las guardadas quedan de respaldo.
   try {
     const live = await fetch(`https://itunes.apple.com/lookup?id=${songs.map(s => s.id).join()}&country=${COUNTRY}`);
@@ -62,7 +68,7 @@ export async function pickSongs(count, ids) {
     for (const song of songs) {
       const hit = results.find(r => r.trackId === song.id);
       if (hit?.previewUrl) song.previewUrl = hit.previewUrl;
-      song.cover = hit?.artworkUrl100?.replace('100x100', '400x400');
+      song.cover = hit?.artworkUrl100?.replace('100x100', '400x400') ?? song.cover;
     }
   } catch { /* se usan las guardadas */ }
   return songs;

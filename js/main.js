@@ -1,6 +1,7 @@
-import { SECONDS_PER_SONG, SONGS_PER_GAME, PUBLIC_URL } from './config.js';
+import { SECONDS_PER_SONG, PUBLIC_URL } from './config.js';
 import { pickSongs, loadClip, play, unlock, asleep } from './audio.js';
-import { picker, loadCatalog, enable } from './picker.js';
+import { picker, loadCatalog, searchOnly, enable } from './picker.js';
+import { BALL, LEVELS, loadArtists, findArtist, chosenArtist, verdict } from './ball.js';
 import './volume.js';
 import { pointsFor } from './score.js';
 import { countUp, stopCount } from './count.js';
@@ -11,9 +12,10 @@ import * as leaderboard from './leaderboard.js';
 
 const $ = id => document.getElementById(id);
 const ENDING_MS = 1600;
-let game = null;   // partida: { name, songs, clips, results, index, score, streak }
+let game = null;   // partida: { name, artist (o null), songs, clips, results, index, score, streak }
 let room = null;   // partida en línea, o null si juega solo
 let players = [];  // marcador de la partida en línea
+let roomArtist = null; // { id, name } si la partida en línea es de un solo artista
 let round = null;  // canción actual: { song, duration, sound }
 
 function show(view) {
@@ -53,7 +55,8 @@ function clipFor(index) {
 
 function updateHud(score = game.score) {
   $('hud').hidden = false;
-  $('hud-song').textContent = `Canción ${game.index + 1} de ${game.songs.length}`;
+  $('hud-song').textContent = game.artist ? `Ronda ${game.index + 1}: ${LEVELS[game.index]}`
+    : `Canción ${game.index + 1} de ${game.songs.length}`;
   $('hud-dots').replaceChildren(...game.songs.map((_, i) => {
     const dot = document.createElement('i');
     dot.className = game.results[i] ?? (i === game.index ? 'now' : '');
@@ -63,8 +66,8 @@ function updateHud(score = game.score) {
   $('hud-score').textContent = `${score} pts`;
 }
 
-function newGame(name, songs = []) {
-  return { name, songs, clips: [], results: [], index: 0, score: 0, streak: 0, go: -1 };
+function newGame(name, artist = null, songs = []) {
+  return { name, artist, songs, clips: [], results: [], index: 0, score: 0, streak: 0, go: -1 };
 }
 
 function stopRound() {
@@ -81,6 +84,7 @@ async function prepareRound() {
   resetScene();
   updateHud();
   delete document.body.dataset.typing;
+  searchOnly(game.artist);
   enable(false);
   $('search').value = '';
   $('play').hidden = Boolean(room);
@@ -198,11 +202,28 @@ function finish(ending) {
 $('next').addEventListener('click', async () => {
   game.index++;
   if (game.index < game.songs.length) return prepareRound();
+  if (game.artist) return ballEnd();
   const entry = { name: game.name, score: game.score, at: Date.now() };
   const rows = await leaderboard.add(entry);
   menu();
   board(rows, entry);
 });
+
+// Final de "¿Who Knows More Ball?" jugando solo: gana quien acierta más de la mitad.
+function ballEnd() {
+  const { name, artist, results, songs, score } = game;
+  const hits = results.filter(r => r === 'won').length;
+  stopRound();
+  resetScene();
+  players = [];
+  renderStandings();
+  $('podium-head').textContent = verdict([name], hits > songs.length / 2);
+  $('podium-note').textContent = `Acertaste ${hits} de ${songs.length} canciones de ${artist.name} y sumaste ${score} puntos.`;
+  $('rematch').textContent = 'Jugar otra vez';
+  $('rematch').hidden = false;
+  show('podium');
+  $('rematch').focus();
+}
 
 function board(rows, mine) {
   $('board-head').textContent = 'Leaderboard';
@@ -246,6 +267,8 @@ function renderStandings() {
 }
 
 function updateLobby() {
+  $('lobby-mode').hidden = !roomArtist;
+  $('lobby-mode').textContent = roomArtist ? `${BALL} Canciones de ${roomArtist.name}.` : '';
   $('begin').hidden = !room.isHost;
   $('begin').disabled = players.length < 2;
   $('lobby-note').textContent = !room.isHost ? 'Ya estás dentro. Empieza cuando quien creó la partida quiera.'
@@ -256,6 +279,7 @@ const onMessage = {
   players(message) {
     const before = players;
     players = message.players;
+    roomArtist = message.artist ?? null;
     renderStandings();
     if (!game) return updateLobby();
     const news = players.find(p => p.id !== room.me && p.ending && !before.find(b => b.id === p.id)?.ending);
@@ -267,13 +291,16 @@ const onMessage = {
   async round(message) {
     if (message.index === 0) {
       game = newGame(players.find(p => p.id === room.me)?.name);
-      game.loading = Promise.all([pickSongs(0, message.songIds), loadCatalog()]);
+      game.loading = message.artist
+        ? findArtist(message.artist.id).then(async artist => [await pickSongs({ ids: message.songIds, artist }), artist])
+        : Promise.all([pickSongs({ ids: message.songIds }), loadCatalog()]);
     }
     const current = game;
     players = message.players;
     renderStandings();
     try {
-      [current.songs] = await current.loading;
+      const [songs, artist] = await current.loading;
+      Object.assign(current, { songs, artist: artist ?? null });
     } catch {
       if (game === current) fail('No se pudieron cargar las canciones. Recarga la página e intenta otra vez.');
       return;
@@ -293,13 +320,15 @@ const onMessage = {
     renderStandings();
     const best = players[0].score, winners = players.filter(p => p.score === best);
     const won = winners.some(p => p.id === room.me);
-    $('podium-head').textContent = winners.length > 1 ? 'Empate' : won ? '¡Ganaste!' : `Ganó ${winners[0].name}`;
+    $('podium-head').textContent = roomArtist ? verdict(winners.map(p => p.name), best > 0)
+      : winners.length > 1 ? 'Empate' : won ? '¡Ganaste!' : `Ganó ${winners[0].name}`;
     $('podium-note').textContent = room.isHost ? '' : 'Si quien creó la partida pide revancha, empieza sola.';
+    $('rematch').textContent = 'Revancha';
     $('rematch').hidden = !room.isHost;
     resetScene();
     show('podium');
     const mine = players.find(p => p.id === room.me);
-    if (mine) leaderboard.add({ name: mine.name, score: mine.score, at: Date.now() });
+    if (mine && !roomArtist) leaderboard.add({ name: mine.name, score: mine.score, at: Date.now() });
   },
   closed() { fail('Se perdió la conexión con la partida. Pide otro código e intenta de nuevo.'); },
 };
@@ -316,6 +345,8 @@ async function enterRoom(open) {
   $('lobby-note').textContent = 'Conectando…';
   $('begin').hidden = $('share').hidden = true;
   players = [];
+  roomArtist = null;
+  $('lobby-mode').hidden = true;
   renderStandings();
   const ticket = (enterRoom.ticket = Symbol('entrada')); // si sale mientras conecta, se descarta
   try {
@@ -347,14 +378,14 @@ async function beginMatch(button) {
   button.disabled = true;
   let songs;
   try {
-    songs = await pickSongs(SONGS_PER_GAME);
+    songs = await pickSongs({ artist: roomArtist && await findArtist(roomArtist.id) });
   } catch {
     $('lobby-note').textContent = $('podium-note').textContent = 'No se pudo cargar la lista de canciones. Intenta otra vez.';
   } finally { button.disabled = false; }
   if (songs) room?.start(songs.map(s => s.id));
 }
 $('begin').addEventListener('click', event => beginMatch(event.target));
-$('rematch').addEventListener('click', event => beginMatch(event.target));
+$('rematch').addEventListener('click', event => (room ? beginMatch(event.target) : playSolo(game.name, game.artist, event.target)));
 
 const canShare = Boolean(navigator.share) && matchMedia('(pointer: coarse)').matches;
 $('share').textContent = canShare ? 'Compartir invitación' : 'Copiar invitación';
@@ -385,24 +416,42 @@ function join() {
 }
 $('join').addEventListener('submit', event => { event.preventDefault(); join(); });
 
-$('start').addEventListener('submit', async event => {
+$('start').addEventListener('submit', event => {
   event.preventDefault();
   const name = $('name').value.trim(), button = event.submitter, mode = button?.value;
   if (!name) return;
   if (mode === 'join') return join();
+  if (mode === 'ball') return show('ball');
   unlock();
   if (mode === 'create') return enterRoom(receive => createRoom(name, receive));
+  playSolo(name, null, button);
+});
+
+async function playSolo(name, artist, button) {
+  unlock();
   if (button) button.disabled = true;
   try {
-    const [songs] = await Promise.all([pickSongs(SONGS_PER_GAME), loadCatalog()]);
-    game = newGame(name, songs);
+    const [songs] = await Promise.all([pickSongs({ artist }), artist || loadCatalog()]);
+    game = newGame(name, artist, songs);
     prepareRound();
   } catch {
     fail('No se pudo cargar la lista de canciones. Intenta otra vez.');
   } finally {
     if (button) button.disabled = false;
   }
+}
+
+$('ball').addEventListener('submit', async event => {
+  event.preventDefault();
+  const name = $('name').value.trim(), button = event.submitter;
+  unlock();
+  try { await loadArtists(); } catch { return fail('No se pudo cargar la lista de artistas. Intenta otra vez.'); }
+  const artist = chosenArtist();
+  if (!artist) return;
+  if (button?.value === 'create') return enterRoom(receive => createRoom(name, receive, { id: artist.id, name: artist.name }));
+  playSolo(name, artist, button);
 });
+$('ball-back').addEventListener('click', menu);
 $('show-board').addEventListener('click', async () => board(await leaderboard.getTop()));
 
 // Quien abre el link de invitación solo pone su nombre y entra.
@@ -415,6 +464,7 @@ if (invited) {
   $('modes').prepend(button);
   history.replaceState(null, '', location.pathname);
 }
+loadArtists().catch(() => {});
 loadCatalog().catch(() => {}); // se adelanta; si falla, se reintenta al zarpar
 $('again').addEventListener('click', menu);
 $('retry').addEventListener('click', menu);

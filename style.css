@@ -53,39 +53,43 @@ input:not([type=range]) { width:100%; min-height:3.25rem; padding:.5rem .9rem; b
 input:disabled { background:#b9d3dc; }
 .actions { display:flex; flex-wrap:wrap; align-items:center; gap:.75rem 1.5rem; }
 button { min-height:3.25rem; padding:.5rem 1.75rem; border:0; border-radius:2rem; background:var(--sun); color:var(--ink); font:800 1.2rem Gabarito,"Trebuchet MS",sans-serif; cursor:pointer; }
-button:not(#play, #mute, #clear-search):hover:not(:disabled) { background:var(--foam); }
+button:not(#play, #mute, .clear):hover:not(:disabled) { background:var(--foam); }
 button:disabled { opacity:.45; cursor:default; }
 button.quiet { padding-inline:0; background:none; color:var(--foam); font-weight:600; text-decoration:underline; text-underline-offset:.25em; }
 button.quiet:not(#play):hover { background:none; color:var(--sun); }
 :focus-visible { outline:4px solid var(--sky); outline-offset:3px; }
 a { color:var(--foam); text-underline-offset:.25em; }
 
-#searchbar { position:relative; }
-#searchbar > svg { position:absolute; left:1.1rem; top:1rem; width:1.5rem; pointer-events:none; }
-#searchbar svg, #mute svg { fill:none; stroke:var(--ink); stroke-width:2.4; stroke-linecap:round; }
+.combobox { position:relative; }
+.combobox > svg { position:absolute; left:1.1rem; top:1rem; width:1.5rem; pointer-events:none; }
+.combobox svg, #mute svg { fill:none; stroke:var(--ink); stroke-width:2.4; stroke-linecap:round; }
 [data-screen=round] #panel { padding-bottom:0; }
 #guess { min-height:19.5rem; align-content:start; gap:.75rem; }
-#search { min-height:3.5rem; padding:.5rem 3.5rem .5rem 3.4rem; border-radius:2rem; }
-#search::placeholder { color:#5b6b86; opacity:1; }
-#clear-search { position:absolute; right:.4rem; top:.4rem; display:grid; place-items:center; width:2.75rem; min-height:2.75rem; padding:0; background:none; }
-#clear-search svg { width:1.25rem; }
-#options, #no-options { position:absolute; inset:calc(100% + .5rem) 0 auto; z-index:2; background:#062a41; border-radius:14px; }
-#options { max-height:15rem; margin:0; padding:.4rem; overflow-y:auto; overscroll-behavior:contain; list-style:none; scrollbar-color:#5f93a8 transparent; }
-#no-options { padding:1rem 1.25rem; }
-#options li { display:flex; align-items:center; gap:.8rem; padding:.4rem .6rem; border-radius:9px; cursor:pointer; }
-#options li[aria-selected=true], #options li:hover { background:#17506d; }
-#options img { flex:none; border-radius:4px; background:#17506d; }
-#options div { display:grid; line-height:1.25; }
-#options strong, #options span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-#options strong { font-weight:600; }
-#options span { color:#b9d3dc; font-size:.95rem; }
+.combobox input { min-height:3.5rem; padding:.5rem 3.5rem .5rem 3.4rem; border-radius:2rem; }
+.combobox input::placeholder { color:#5b6b86; opacity:1; }
+.clear { position:absolute; right:.4rem; top:.4rem; display:grid; place-items:center; width:2.75rem; min-height:2.75rem; padding:0; background:none; }
+.clear svg { width:1.25rem; }
+.options, .no-options { position:absolute; inset:calc(100% + .5rem) 0 auto; z-index:2; background:#062a41; border-radius:14px; }
+.options { max-height:15rem; margin:0; padding:.4rem; overflow-y:auto; overscroll-behavior:contain; list-style:none; scrollbar-color:#5f93a8 transparent; }
+.no-options { padding:1rem 1.25rem; }
+.options li { display:flex; align-items:center; gap:.8rem; padding:.4rem .6rem; border-radius:9px; cursor:pointer; }
+.options li[aria-selected=true], .options li:hover { background:#17506d; }
+.options img { flex:none; border-radius:4px; background:#17506d; }
+.options div { display:grid; line-height:1.25; }
+.options strong, .options span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.options strong { font-weight:600; }
+.options span { color:#b9d3dc; font-size:.95rem; }
 mark { background:none; color:var(--sky); }
 
 #start + form { margin-top:2rem; }
 #code { width:9rem; text-transform:uppercase; letter-spacing:.12em; }
 #modes [value=solo] { order:1; }
 #modes [value=create] { order:2; }
-#modes .quiet { order:3; }
+#modes [value=ball] { order:3; background:var(--sky); }
+#modes .quiet { order:4; }
+#ball > div { display:grid; gap:.3rem; max-width:26rem; }
+#ball > p { max-width:38rem; }
+[data-screen=ball] #panel { min-height:26rem; }
 #modes [value=join] ~ [value=solo], [value=create] { background:none; color:var(--foam); box-shadow:inset 0 0 0 2px var(--sun); }
 [data-view=lobby], [data-view=podium] { display:grid; gap:1rem; justify-items:start; }
 #lobby-code { font:800 clamp(2.75rem,9vw,4.5rem)/1 Gabarito,"Trebuchet MS",sans-serif; letter-spacing:.12em; user-select:all; }
@@ -138,6 +142,6 @@ tr.mine td { background:var(--sun); color:var(--ink); }
   /* Con el teclado abierto, la escena se encoge para que quepan las opciones. */
   [data-screen=round][data-typing] #player { height:200px; }
   [data-typing] #clock, [data-typing] #sound { top:76px; }
-  #options { max-height:14rem; }
+  .options { max-height:14rem; }
 }
 #error-text small { display:block; margin-top:.75rem; font-size:.85rem; opacity:.8; }
