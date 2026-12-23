@@ -316,7 +316,7 @@ async function enterRoom(open) {
   renderStandings();
   const ticket = (enterRoom.ticket = Symbol('entrada')); // si sale mientras conecta, se descarta
   try {
-    const opened = await open(receive);
+    const opened = await open(receive, text => { if (enterRoom.ticket === ticket) $('lobby-note').textContent = text; });
     if (enterRoom.ticket !== ticket) return opened.leave();
     room = mine = opened;
     $('lobby-code').textContent = room.code;
@@ -329,6 +329,7 @@ async function enterRoom(open) {
       missing: 'No hay ninguna partida con ese código. Revísalo o pide otro.',
       playing: 'Esa partida ya empezó. Entra cuando termine.',
       full: 'Esa partida ya está llena.',
+      away: 'Quien creó la partida no contesta. Pídele que abra el juego y vuelve a intentar.',
     }[error.message] ?? 'No se pudo conectar. Revisa tu internet e intenta otra vez.');
   }
 }
@@ -371,7 +372,8 @@ function join() {
   const name = $('name').value.trim();
   if (!name) { $('name').value = ''; return $('name').reportValidity(); }
   unlock();
-  enterRoom(receive => joinRoom(code, name, receive));
+  enterRoom((receive, note) => joinRoom(code, name, receive, () =>
+    note('La partida existe. Esperando a que quien la creó regrese al juego…')));
 }
 $('join').addEventListener('submit', event => { event.preventDefault(); join(); });
 
