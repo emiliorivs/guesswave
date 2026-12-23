@@ -51,6 +51,6 @@ Los movimientos (saltar, hundirse, morder) están en `js/scene.js`.
 ## Límites actuales
 
 - El leaderboard general se guarda solo en cada navegador. Para compartirlo entre jugadores hace falta un servidor o base de datos; se conecta en `js/leaderboard.js`.
-- En las partidas en línea, quien crea la partida hace de servidor: si cierra la página, se termina. Los navegadores se encuentran con el servicio público gratuito de [PeerJS](https://peerjs.com) (`js/room.js`), que no garantiza estar siempre disponible. Las reglas están en `js/host.js`. Caben hasta 8 jugadores.
+- En las partidas en línea, quien crea la partida hace de servidor: si cierra la página, se termina. Los navegadores se encuentran con el servicio público gratuito de [PeerJS](https://peerjs.com) (`js/room.js`), que no garantiza estar siempre disponible. Las reglas están en `js/host.js`. Caben hasta 5 jugadores.
 - La respuesta se puede ver con las herramientas del navegador.
 - El audio son las muestras de 30 s de la API de búsqueda de iTunes. Revisa sus condiciones de uso antes de lanzar el juego al público.

@@ -59,6 +59,7 @@ test('ignora respuestas repetidas, tardías o con puntos imposibles', () => {
 });
 test('no deja entrar a media partida ni pasar del límite', () => {
   const { host } = setup(...Array.from({ length: MAX_PLAYERS }, (_, i) => `j${i}`));
+  assert.equal(host.players.length, 5);
   assert.equal(host.add('x', 'x'), 'full');
   host.remove('j0');
   host.start([1]);

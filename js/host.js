@@ -2,7 +2,7 @@
 // No sabe nada de la red: recibe avisos de los jugadores y emite mensajes para todos.
 import { SCORE, SECONDS_PER_SONG } from './config.js';
 
-export const MAX_PLAYERS = 8;
+export const MAX_PLAYERS = 5; // contando a quien crea la partida
 export const COUNTDOWN = 3;
 const TOP = SCORE.base + SCORE.speed + SCORE.streakMax;
 const WAIT = {
