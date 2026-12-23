@@ -38,14 +38,15 @@ h1 span:nth-child(9) { transform:translateY(-.08em) rotate(3deg); }
 #start > label { max-width:26rem; }
 
 /* Play: el mismo disco crema del sol, con un halo que respira. Ocupa el lugar del buscador hasta que empieza la canción. */
-#play { justify-self:center; display:grid; place-items:center; width:5.75rem; height:5.75rem; margin:.75rem; padding:0; border-radius:50%; box-shadow:0 0 0 .6rem rgb(255 236 200 / .22); animation:breathe 2.4s ease-in-out infinite; transition:scale .15s; }
+#play { position:relative; isolation:isolate; justify-self:center; display:grid; place-items:center; width:5.75rem; height:5.75rem; margin:.75rem; padding:0; border-radius:50%; transition:scale .15s; }
+#play::before { content:''; position:absolute; inset:-.6rem; z-index:-1; border-radius:50%; background:rgb(255 236 200 / .22); animation:breathe 2.4s ease-in-out infinite; }
 #play svg { width:3rem; fill:var(--ink); stroke:var(--ink); stroke-width:2; stroke-linejoin:round; }
 #play:active:not(:disabled) { scale:.93; }
-#play:disabled { animation:none; }
+#play:disabled::before { animation:none; }
 #play:not([hidden]) ~ #searchbar { display:none; }
 #play:not([hidden]) ~ #round-note { text-align:center; }
-@keyframes breathe { 50% { box-shadow:0 0 0 1rem rgb(255 236 200 / .12); } }
-@media (prefers-reduced-motion:reduce) { #play { animation:none; transition:none; } }
+@keyframes breathe { 50% { opacity:.55; transform:scale(1.12); } }
+@media (prefers-reduced-motion:reduce) { #play { transition:none; } #play::before { animation:none; } }
 
 #panel { max-width:64rem; margin:auto; padding:1.25rem var(--gutter) 3rem; }
 form { display:grid; gap:1.25rem; }

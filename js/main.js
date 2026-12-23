@@ -149,7 +149,8 @@ function countdown() {
 
 function tick(current) {
   if (round !== current) return;
-  $('clock').textContent = `${Math.ceil(current.duration - current.sound.time())} s`;
+  const left = `${Math.ceil(current.duration - current.sound.time())} s`;
+  if ($('clock').textContent !== left) $('clock').textContent = left; // solo cuando cambia el segundo
   requestAnimationFrame(() => tick(current));
 }
 

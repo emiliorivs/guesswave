@@ -3,7 +3,7 @@ import { draw } from './art.js';
 import { BACKDROP } from './config.js';
 
 const canvas = document.getElementById('sea');
-const c = canvas.getContext('2d');
+const c = canvas.getContext('2d', { alpha: false });
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const player = document.getElementById('player');
 // height: alto de la escena. full: alto de toda la página, porque el agua sigue detrás del panel.
@@ -16,18 +16,25 @@ for (const [name, src] of Object.entries(BACKDROP)) {
   backdrop[name].src = src;
 }
 
-const resize = new ResizeObserver(() => {
-  const ratio = Math.min(2, devicePixelRatio || 1);
+// Píxeles del lienzo por cada px de la página. Baja solo si el teléfono no alcanza a dibujar a tiempo.
+const SHARPNESS = [2, 1.5, 1.25];
+let sharpness = 0, ratio = 1;
+
+function fit() {
+  ratio = Math.min(SHARPNESS[sharpness], devicePixelRatio || 1);
   const turned = width !== canvas.clientWidth;
   width = canvas.clientWidth;
   goal = player.clientHeight;
   if (turned || calm.matches) height = goal;
   full = canvas.clientHeight;
-  canvas.width = width * ratio;
-  canvas.height = full * ratio;
+  const w = Math.round(width * ratio), h = Math.round(full * ratio);
+  if (canvas.width === w && canvas.height === h) return; // cambiar el tamaño borra el lienzo y cuesta
+  canvas.width = w;
+  canvas.height = h;
   c.setTransform(ratio, 0, 0, ratio, 0, 0);
-  paint(); // cambiar el tamaño borra el lienzo
-});
+  paint();
+}
+const resize = new ResizeObserver(fit);
 resize.observe(canvas);
 resize.observe(player);
 
@@ -64,7 +71,24 @@ function moveBars(now) {
   return passed;
 }
 
-function circle(x, y, r, color) {
+// Lo que no cambia entre cuadros se dibuja una vez en una hoja aparte y luego solo se copia.
+// Mientras el mar se desliza se estira la hoja anterior; se rehace al llegar a su lugar.
+const sheets = {};
+function sheet(name, w, h, ready, paintSheet) {
+  const id = [w, h, ratio].map(n => n.toFixed(2)).join();
+  let old = sheets[name];
+  if (old && old.ready === ready && (old.id === id || height !== goal)) return old.canvas;
+  old ??= sheets[name] = { canvas: document.createElement('canvas') };
+  Object.assign(old, { id, ready });
+  old.canvas.width = Math.ceil(w * ratio);
+  old.canvas.height = Math.ceil(h * ratio);
+  const s = old.canvas.getContext('2d');
+  s.scale(old.canvas.width / w, old.canvas.height / h);
+  paintSheet(s);
+  return old.canvas;
+}
+
+function circle(c, x, y, r, color) {
   c.fillStyle = color;
   c.beginPath();
   c.arc(x, y, r, 0, Math.PI * 2);
@@ -72,63 +96,70 @@ function circle(x, y, r, color) {
 }
 
 // Cubre una franja con la imagen y la repite en espejo para que no se vea la unión.
-function tile(img, y, h, offset) {
-  if (!img.naturalWidth) return;
-  const w = Math.max(width, h * img.naturalWidth / img.naturalHeight);
-  const tall = w * img.naturalHeight / img.naturalWidth;
-  c.save();
-  c.beginPath();
-  c.rect(0, y, width, h);
-  c.clip();
+// base pinta lo que va detrás de la imagen.
+function tile(name, y, h, offset, base) {
+  const img = backdrop[name], ready = img.naturalWidth > 0;
+  const shape = ready ? img.naturalWidth / img.naturalHeight : 4;
+  const w = Math.max(width, h * shape), tall = w / shape;
+  const strip = sheet(name, w, h, ready, s => {
+    base(s, w, h);
+    if (ready) s.drawImage(img, 0, h - tall, w, tall);
+  });
   for (let i = Math.floor(offset / w); i * w - offset < width; i++) {
     c.save();
-    c.translate(i * w - offset, y + h - tall);
+    c.translate(i * w - offset, y);
     if (i % 2) { c.translate(w, 0); c.scale(-1, 1); }
-    c.drawImage(img, 0, 0, w + 1, tall);
+    c.drawImage(strip, 0, 0, w + 1, h);
     c.restore();
   }
-  c.restore();
 }
 
 function sky(travel) {
-  const glow = c.createLinearGradient(0, 0, 0, height * SEA_LEVEL);
-  glow.addColorStop(0, '#a18ace');
-  glow.addColorStop(1, '#ffb598');
-  c.fillStyle = glow;
-  c.fillRect(0, 0, width, height);
-  tile(backdrop.sky, 0, height * SEA_LEVEL, travel * 0.12);
+  tile('sky', 0, height * SEA_LEVEL, travel * 0.12, (s, w, h) => {
+    const glow = s.createLinearGradient(0, 0, 0, h);
+    glow.addColorStop(0, '#a18ace');
+    glow.addColorStop(1, '#ffb598');
+    s.fillStyle = glow;
+    s.fillRect(0, 0, w, h);
+  });
+  c.fillStyle = '#ffb598'; // detrás de la ola, donde el agua baja de su nivel
+  c.fillRect(0, height * SEA_LEVEL, width, height * 0.03);
 }
 
 // El sol es un vinilo: gira con la canción y se detiene al terminar.
 function record(time) {
-  const r = Math.min(height * 0.42, width * 0.3);
+  const r = Math.min(height * 0.42, width * 0.3), half = r * 1.5;
+  const disc = sheet('record', half * 2, half * 2, true, s => {
+    s.translate(half, half);
+    const light = s.createRadialGradient(0, 0, r * 0.9, 0, 0, half);
+    light.addColorStop(0, 'rgba(255, 240, 180, 0.55)');
+    light.addColorStop(1, 'rgba(255, 240, 180, 0)');
+    circle(s, 0, 0, half, light);
+    circle(s, 0, 0, r, '#fff0b8');
+    s.strokeStyle = '#ffd88f';
+    s.lineWidth = Math.max(1, r * 0.012);
+    for (let ring = 0.46; ring < 0.97; ring += 0.085) {
+      s.beginPath();
+      s.arc(0, 0, r * ring, 0, Math.PI * 2);
+      s.stroke();
+    }
+    s.fillStyle = '#fffbe6'; // el brillo no gira, como en un disco real
+    for (const from of [-2.5, 0.64]) {
+      s.beginPath();
+      s.arc(0, 0, r * 0.95, from, from + 0.32);
+      s.arc(0, 0, r * 0.42, from + 0.32, from, true);
+      s.fill();
+    }
+  });
   c.save();
   c.translate(width * 0.64, height * SEA_LEVEL - r * 0.45);
-  const light = c.createRadialGradient(0, 0, r * 0.9, 0, 0, r * 1.5);
-  light.addColorStop(0, 'rgba(255, 240, 180, 0.55)');
-  light.addColorStop(1, 'rgba(255, 240, 180, 0)');
-  circle(0, 0, r * 1.5, light);
-  circle(0, 0, r, '#fff0b8');
-  c.strokeStyle = '#ffd88f';
-  c.lineWidth = Math.max(1, r * 0.012);
-  for (let ring = 0.46; ring < 0.97; ring += 0.085) {
-    c.beginPath();
-    c.arc(0, 0, r * ring, 0, Math.PI * 2);
-    c.stroke();
-  }
-  c.fillStyle = '#fffbe6'; // el brillo no gira, como en un disco real
-  for (const from of [-2.5, 0.64]) {
-    c.beginPath();
-    c.arc(0, 0, r * 0.95, from, from + 0.32);
-    c.arc(0, 0, r * 0.42, from + 0.32, from, true);
-    c.fill();
-  }
+  c.drawImage(disc, -half, -half, half * 2, half * 2);
   c.rotate(calm.matches ? 0 : time * 3.49); // 33 rpm
-  circle(0, 0, r * 0.35, '#f27d7c');
+  circle(c, 0, 0, r * 0.35, '#f27d7c');
   c.fillStyle = '#1b1446';
   c.fillRect(-r * 0.2, -r * 0.2, r * 0.4, r * 0.05);
   c.fillRect(-r * 0.13, -r * 0.11, r * 0.26, r * 0.03);
-  circle(0, 0, r * 0.035, '#1b1446');
+  circle(c, 0, 0, r * 0.035, '#1b1446');
   c.restore();
 }
 
@@ -136,9 +167,19 @@ function splash(x, y, since, scale) {
   if (since < 0 || since > 1) return;
   for (let i = 0; i < 16; i++) {
     const side = (i / 15 - 0.5) * 2, power = 210 + (i * 73 % 5) * 45;
-    circle(x + side * 130 * since * scale, y + (-power * since + 420 * since * since) * scale,
+    circle(c, x + side * 130 * since * scale, y + (-power * since + 420 * since * since) * scale,
       (4 + i % 4 * 2) * scale * (1 - since), '#fff');
   }
+}
+
+// El reloj del audio avanza a saltos en algunos teléfonos: se sigue con el de la pantalla y se corrige poco a poco.
+let shown = 0;
+function songTime(passed) {
+  const heard = scene.time();
+  shown += passed;
+  if (!heard || scene.ending || Math.abs(heard - shown) > 0.2) shown = heard;
+  else shown = Math.min(scene.duration, shown + (heard - shown) * 0.1);
+  return shown;
 }
 
 function paint() {
@@ -153,10 +194,11 @@ function paint() {
   const sea = height * SEA_LEVEL;
   const boatX = Math.max(16, width * 0.04) + (width <= 640 ? 64 * scale : 90 + 72 * scale); // en pantallas anchas deja libre el reloj
   const contact = boatX + 212 * scale; // centro del iceberg al momento de chocar
-  const speed = Math.max(3, (width - contact - 105 * scale) / scene.duration); // px por segundo
-  const time = scene.time();
+  const start = Math.max(width + 45 * scale, contact + 200 * scale); // al empezar solo asoma por la orilla
+  const speed = (start - contact) / scene.duration; // px por segundo
 
   const passed = moveBars(real);
+  const time = songTime(passed);
   const surface = Array.from({ length: bars.length + 1 }, (_, i) => {
     const loud = ROUND.reduce((sum, weight, k) => sum + weight * (bars[i + k - 3] ?? 0), 0);
     const swell = Math.sin(i * step * 0.019 + now * 0.9) * height * 0.018; // vaivén, también sin música
@@ -167,7 +209,6 @@ function paint() {
     return surface[i] + (surface[i + 1] - surface[i]) * (p - i);
   };
   const trace = path => { // curva suave que pasa entre los puntos
-    path.lineTo(0, surface[0]);
     for (let i = 1; i < surface.length - 1; i++) {
       path.quadraticCurveTo(i * step, surface[i], (i + 0.5) * step, (surface[i] + surface[i + 1]) / 2);
     }
@@ -177,25 +218,36 @@ function paint() {
 
   // Dentro del agua se ve la textura, la parte hundida del iceberg y la oscuridad del fondo.
   const underwater = () => {
-    const top = Math.min(...surface) - 4;
-    const body = trace(new Path2D(`M0 ${full}`));
-    body.lineTo(width + step, full);
-    c.save();
-    c.clip(body);
-    c.fillStyle = '#0286a9';
-    c.fillRect(0, top, width, full - top);
-    tile(backdrop.water, sea - height * 0.42, full - sea + height * 0.42, time * speed * 0.6);
-    draw(c, 'iceberg', { ...iceberg, alpha: iceberg.alpha * 0.5 });
+    const line = trace(new Path2D(`M0 ${surface[0]}`));
+    const top = sea - height * 0.45;
+    const fill = region => {
+      c.save();
+      c.clip(region);
+      tile('water', top, full - top, time * speed * 0.6, (s, w, h) => {
+        s.fillStyle = '#0286a9';
+        s.fillRect(0, 0, w, h);
+      });
+      draw(c, 'iceberg', { ...iceberg, alpha: iceberg.alpha * 0.5 });
+      c.restore();
+    };
+    // Recortar con la curva es lo más caro: solo se usa en la franja de las olas; abajo basta un rectángulo.
+    const low = Math.ceil((Math.max(...surface) + 4) * ratio) / ratio;
+    const crest = new Path2D(line);
+    crest.lineTo(width + step, low);
+    crest.lineTo(0, low);
+    fill(crest);
+    const below = new Path2D();
+    below.rect(0, low, width, full - low);
+    fill(below);
     const deep = c.createLinearGradient(0, sea, 0, height * 1.12);
     deep.addColorStop(0, 'rgba(8, 57, 86, 0)');
     deep.addColorStop(1, 'rgba(8, 57, 86, 0.74)');
     c.fillStyle = deep;
-    c.fillRect(0, top, width, full - top);
-    c.restore();
+    c.fillRect(0, sea, width, full - sea);
     c.strokeStyle = '#fff7d7';
     c.lineWidth = 5;
     c.lineJoin = 'round';
-    c.stroke(trace(new Path2D(`M0 ${surface[0]}`)));
+    c.stroke(line);
   };
 
   sky(time * speed);
@@ -242,7 +294,32 @@ function paint() {
   underwater(); // al final, para que tape lo que está sumergido
 }
 
-(function loop() {
+// Mide cuánto tarda cada cuadro. Si el teléfono va lento baja la nitidez; si eso no ayuda
+// (por ejemplo, en modo de ahorro de batería) la regresa y ya no la toca.
+const SLOW = 21, SAMPLE = 45; // ms por cuadro y cuadros por medición
+let last = 0, spent = 0, frames = -90, before = 0; // el arranque no cuenta
+function pace(now) {
+  const took = now - last;
+  last = now;
+  if (took > 200) { spent = 0; frames = Math.min(0, frames); return; } // la página estaba en segundo plano
+  spent += took;
+  if (++frames <= 0) spent = 0;
+  if (frames < SAMPLE) return;
+  const average = spent / frames;
+  spent = frames = 0;
+  if (before && average > before * 0.9) {
+    sharpness--;
+    before = Infinity;
+    fit();
+  } else if (average > SLOW && before !== Infinity && sharpness < SHARPNESS.length - 1 && devicePixelRatio > SHARPNESS[sharpness + 1]) {
+    before = average;
+    sharpness++;
+    fit();
+  } else if (before !== Infinity) before = 0;
+}
+
+(function loop(now = 0) {
   paint();
+  pace(now);
   requestAnimationFrame(loop);
 })();

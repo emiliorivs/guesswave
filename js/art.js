@@ -5,6 +5,14 @@ for (const [name, art] of Object.entries(ART)) {
   if (!art) continue;
   images[name] = new Image();
   images[name].src = art.src;
+  // Un SVG se vuelve a calcular cada vez que se dibuja: se guarda una copia en píxeles.
+  if (art.src.endsWith('.svg')) images[name].addEventListener('load', event => {
+    const img = event.target, copy = document.createElement('canvas');
+    copy.width = art.width * 2.5; // el tamaño más grande que llega a tener en pantalla
+    copy.height = copy.width * img.naturalHeight / img.naturalWidth;
+    copy.getContext('2d').drawImage(img, 0, 0, copy.width, copy.height);
+    images[name] = copy;
+  });
 }
 
 const INK = '#1b1446';
@@ -29,7 +37,7 @@ const shapes = {
   // Mide unos 215 de ancho. Cierra la boca de golpe cuando alcanza al barco.
   shark(c, seconds) {
     const body = '#3f6d9c', dark = '#2f5580', light = '#5b8ab8';
-    const bite = Math.min(1, Math.max(0, (seconds - 0.56) / 0.12));
+    const bite = Math.round(Math.min(1, Math.max(0, (seconds - 0.56) / 0.12)) * 12) / 12; // en pasos, para reusar los trazos
     // Cola y aleta de arriba, con su sombra
     fill(c, body, 'M-84 14L-122 -26Q-114 10 -120 52L-80 26z');
     fill(c, dark, 'M-84 20L-114 12Q-114 30 -120 52L-80 26z');
@@ -60,16 +68,22 @@ const shapes = {
   },
 };
 
+const paths = new Map();
+function cached(path) {
+  if (!paths.has(path)) paths.set(path, new Path2D(path));
+  return paths.get(path);
+}
+
 function line(c, color, width, path) {
   c.strokeStyle = color;
   c.lineWidth = width;
   c.lineCap = 'round';
-  c.stroke(new Path2D(path));
+  c.stroke(cached(path));
 }
 
 function fill(c, color, path) {
   c.fillStyle = color;
-  c.fill(new Path2D(path));
+  c.fill(cached(path));
 }
 
 // seconds = tiempo desde que empezó la animación
@@ -81,12 +95,13 @@ export function draw(c, name, { x, y, angle = 0, scale = 1, alpha = 1, seconds =
   c.rotate(angle);
   c.scale(scale, scale);
   const art = ART[name], img = images[name];
-  if (art && img.complete && img.naturalWidth) {
+  const wide = img?.naturalWidth || (img instanceof HTMLCanvasElement && img.width), high = img?.naturalHeight || img?.height;
+  if (art && wide) {
     const { width, frames = 1, fps = 12, loop = true } = art;
     const step = Math.floor(seconds * fps);
     const frame = loop ? step % frames : Math.min(step, frames - 1);
-    const fw = img.naturalWidth / frames, height = width * img.naturalHeight / fw;
-    c.drawImage(img, frame * fw, 0, fw, img.naturalHeight, -width / 2, -height / 2, width, height);
+    const fw = wide / frames, height = width * high / fw;
+    c.drawImage(img, frame * fw, 0, fw, high, -width / 2, -height / 2, width, height);
   } else shapes[name](c, seconds);
   c.restore();
 }
