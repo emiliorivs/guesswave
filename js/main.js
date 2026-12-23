@@ -1,5 +1,5 @@
 import { SECONDS_PER_SONG, SONGS_PER_GAME, PUBLIC_URL } from './config.js';
-import { pickSongs, loadClip, play, unlock } from './audio.js';
+import { pickSongs, loadClip, play, unlock, asleep } from './audio.js';
 import { picker, loadCatalog, enable } from './picker.js';
 import './volume.js';
 import { pointsFor } from './score.js';
@@ -112,6 +112,9 @@ async function startRound() {
   const current = round;
   if (!current || current.sound) return;
   $('play').disabled = true; // la canción suena una sola vez, sin pausa
+  setTimeout(() => {
+    if (round === current && !current.sound && asleep()) $('round-note').textContent = 'Toca la pantalla para activar el sonido.';
+  }, 600);
   const sound = await play(current.clip, current.duration, () => { if (round === current) finish('iceberg'); });
   if (round !== current) return sound.stop();
   current.sound = sound;

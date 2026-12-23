@@ -4,13 +4,21 @@ const RATE = 30; // muestras de volumen por segundo
 let ctx, master, volume = 1;
 function context() {
   if (!ctx) {
+    // En iPhone, sin esto el juego se calla cuando el teléfono está en modo silencio.
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* sin soporte */ }
     ctx = new AudioContext();
+    // Una llamada o cambiar de app apagan el audio: se enciende al volver o al tocar la pantalla.
+    for (const type of ['touchend', 'click', 'keydown']) document.addEventListener(type, wake, true);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
     master = ctx.createGain();
     master.gain.value = volume;
     master.connect(ctx.destination);
   }
   return ctx;
 }
+
+function wake() { if (ctx.state !== 'running') ctx.resume().catch(() => {}); }
+export const asleep = () => ctx?.state !== 'running';
 
 export function setVolume(value) {
   volume = value;
@@ -33,7 +41,7 @@ export function pop(pitch, last = false) {
 }
 
 // Los navegadores solo dejan sonar audio después de un clic: se llama dentro de uno.
-export const unlock = () => { context().resume(); };
+export const unlock = () => { context(); wake(); };
 
 // Sin ids elige al azar; con ids carga esas, en ese orden.
 export async function pickSongs(count, ids) {
