@@ -35,6 +35,8 @@ export function enable(on) {
 }
 
 box.addEventListener('focus', () => { document.body.dataset.typing = ''; });
+// Si cierra el teclado sin escribir nada, el buscador vuelve abajo.
+box.addEventListener('blur', () => { if (!box.value && !box.disabled) delete document.body.dataset.typing; });
 document.getElementById('guess').addEventListener('submit', event => {
   event.preventDefault();
   pickActive(); // algunos teclados de celular mandan el formulario sin avisar de la tecla Enter

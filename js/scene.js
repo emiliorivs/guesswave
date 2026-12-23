@@ -37,11 +37,12 @@ export function endWith(ending) {
   scene.endedAt = performance.now() / 1000;
 }
 
-const SEA_LEVEL = 0.74; // igual que el top de #play en style.css
+const SEA_LEVEL = 0.74;
 // Peso de los puntos vecinos: redondea los picos para que sean olas.
 const ROUND = [0.06, 0.12, 0.2, 0.24, 0.2, 0.12, 0.06];
 // La superficie del agua es un espectro: cada punto es un tono y sube según lo que suena en ese instante.
 const TALLEST = 0.42; // alto máximo respecto a la escena
+const TALLEST_PX = 260; // tope, para que en celular las olas no lleguen al marcador
 let step = 13; // px entre puntos: más juntos en pantallas chicas, para que quepan varias olas
 let bars = new Float32Array(0), target = new Float32Array(0), painted = 0, tilt = 0, rise = 0;
 
@@ -97,7 +98,7 @@ function sky(travel) {
 function record(time) {
   const r = Math.min(height * 0.42, width * 0.3);
   c.save();
-  c.translate(width * 0.64, height * 0.56);
+  c.translate(width * 0.64, height * SEA_LEVEL - r * 0.45);
   const light = c.createRadialGradient(0, 0, r * 0.9, 0, 0, r * 1.5);
   light.addColorStop(0, 'rgba(255, 240, 180, 0.55)');
   light.addColorStop(1, 'rgba(255, 240, 180, 0)');
@@ -140,10 +141,10 @@ function paint() {
   const real = performance.now() / 1000;
   const now = calm.matches ? 0 : real;
   const since = scene.ending ? real - scene.endedAt : 0;
-  const scale = Math.min(1.25, Math.max(0.65, width / 900));
+  // En celular las figuras crecen si la escena es alta, y se encogen con el teclado abierto.
+  const scale = Math.min(1.25, Math.max(0.65, width / 900, Math.min(0.9, height / 560)));
   const sea = height * SEA_LEVEL;
-  const button = Math.max(16, width * 0.04) + (width <= 640 ? 64 : 84);
-  const boatX = button + 72 * scale + 6;
+  const boatX = Math.max(16, width * 0.04) + (width <= 640 ? 64 * scale : 90 + 72 * scale); // en pantallas anchas deja libre el reloj
   const contact = boatX + 150 * scale; // centro del iceberg al momento de chocar
   const speed = Math.max(3, (width - contact - 75 * scale) / scene.duration); // px por segundo
   const time = scene.time();
@@ -152,7 +153,7 @@ function paint() {
   const surface = Array.from({ length: bars.length + 1 }, (_, i) => {
     const loud = ROUND.reduce((sum, weight, k) => sum + weight * (bars[i + k - 3] ?? 0), 0);
     const swell = Math.sin(i * step * 0.019 + now * 0.9) * height * 0.018; // vaivén, también sin música
-    return sea - swell - loud * height * TALLEST;
+    return sea - swell - loud * Math.min(height * TALLEST, TALLEST_PX);
   });
   const waterAt = x => {
     const p = Math.max(0, Math.min(surface.length - 1.001, x / step)), i = Math.floor(p);

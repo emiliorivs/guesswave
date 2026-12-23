@@ -19,9 +19,6 @@
 
 <main>
   <section id="player" aria-label="Reproductor">
-    <button id="play" type="button" aria-label="Reproducir canción" hidden>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
-    </button>
     <span id="clock" hidden></span>
     <div id="sound">
       <button id="mute" type="button" aria-label="Silenciar">
@@ -79,6 +76,9 @@
     </div>
 
     <form id="guess" data-view="round" autocomplete="off">
+      <button id="play" type="button" aria-label="Reproducir canción" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>
+      </button>
       <div id="searchbar" class="combobox">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
         <input id="search" type="text" role="combobox" aria-label="Busca la canción o el artista" aria-expanded="false" aria-controls="options" aria-autocomplete="list" placeholder="Canción o artista" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
