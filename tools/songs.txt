@@ -1,40 +1,237 @@
-Bohemian Rhapsody | Queen
-Billie Jean | Michael Jackson
-Smells Like Teen Spirit | Nirvana
-Mr. Brightside | The Killers
-Blinding Lights | The Weeknd | | Weeknd
-Rolling in the Deep | Adele
-Take On Me | a-ha | | aha
-Dancing Queen | ABBA
-Bad Guy | Billie Eilish
-Shape of You | Ed Sheeran
-Yellow | Coldplay
-Feel Good Inc. | Gorillaz
-Seven Nation Army | The White Stripes
-Get Lucky | Daft Punk
-Africa | Toto
-Wonderwall | Oasis
+Bohemian Rhapsody | Queen |  |  | 6781027645
+Billie Jean | Michael Jackson |  |  | 1883770432
+Smells Like Teen Spirit | Nirvana |  |  | 1586410661
+Mr. Brightside | The Killers |  |  | 1440717826
+Blinding Lights | The Weeknd |  | Weeknd | 1499386265
+Rolling in the Deep | Adele |  |  | 1544491233
+Take On Me | a-ha |  | aha | 1037562348
+Dancing Queen | ABBA |  |  | 1422648513
+Bad Guy | Billie Eilish |  |  | 1450695739
+Shape of You | Ed Sheeran |  |  | 1193701392
+Yellow | Coldplay |  |  | 1122782283
+Feel Good Inc. | Gorillaz |  |  | 850583586
+Seven Nation Army | The White Stripes |  |  | 1675379764
+Get Lucky | Daft Punk |  |  | 617154366
+Africa | Toto |  |  | 185717604
+Wonderwall | Oasis |  |  | 895127012
 Creep | Radiohead
-In the End | Linkin Park
-Do I Wanna Know? | Arctic Monkeys
-Toxic | Britney Spears
-Hips Don't Lie | Shakira
-Poker Face | Lady Gaga
-Umbrella | Rihanna
-Levitating | Dua Lipa
-As It Was | Harry Styles
-La Camisa Negra | Juanes
-Oye Mi Amor | Maná
-De Música Ligera | Soda Stereo
-La Flaca | Jarabe de Palo
-Rayando el Sol | Maná
-Eres | Café Tacvba | | Café Tacuba
-Gasolina | Daddy Yankee
+In the End | Linkin Park |  |  | 590431785
+Do I Wanna Know? | Arctic Monkeys |  |  | 675833167
+Toxic | Britney Spears |  |  | 337999738
+Hips Don't Lie | Shakira |  |  | 509169228
+Poker Face | Lady Gaga |  |  | 1443286882
+Umbrella | Rihanna |  |  | 1441154437
+Levitating | Dua Lipa |  |  | 1538003843
+As It Was | Harry Styles |  |  | 1615585008
+La Camisa Negra | Juanes |  |  | 1480441952
+Oye Mi Amor | Maná |  |  | 571814073
+De Música Ligera | Soda Stereo |  |  | 1208783488
+La Flaca | Jarabe de Palo |  |  | 726298588
+Rayando el Sol | Maná |  |  | 1492024194
+Eres | Café Tacvba |  | Café Tacuba | 1484413900
+Gasolina | Daddy Yankee |  |  | 6781413547
 Tití Me Preguntó | Bad Bunny
-Suavemente | Elvis Crespo
-Livin' la Vida Loca | Ricky Martin
-Amor Prohibido | Selena
-Querida | Juan Gabriel
-Lamento Boliviano | Los Enanitos Verdes | | Enanitos Verdes
-Antología | Shakira
-La Chona | Los Tucanes de Tijuana | | Tucanes de Tijuana
+Suavemente | Elvis Crespo |  |  | 187429633
+Livin' la Vida Loca | Ricky Martin |  |  | 192821659
+Amor Prohibido | Selena |  |  | 1703307732
+Querida | Juan Gabriel |  |  | 404411106
+Lamento Boliviano | Los Enanitos Verdes |  | Enanitos Verdes | 724899007
+Antología | Shakira |  |  | 193662184
+La Chona | Los Tucanes de Tijuana |  | Tucanes de Tijuana | 1501069012
+
+daño | Peso Pluma |  | Tito Double P | 1861943162
+dopamina | Peso Pluma |  | Tito Double P | 1861943104
+7-3 | Peso Pluma |  | Tito Double P | 1861943123
+Pvta Luna | Neton Vega |  |  | 1838021973
+Nalguita y Teta | Neton Vega |  |  | 1887113850
+Todo Lo Fue | Lenin Ramírez |  |  | 1747970376
+Ya Borracho | Herencia De Grandes |  |  | 1848083110
+Morena | Neton Vega |  | Peso Pluma | 1793946422
+Te Quería Ver | Alemán |  | Neton Vega | 1789586108
+Loco | Neton Vega |  |  | 1785305536
+TU SANCHO | Fuerza Regida |  |  | 1804142885
+Marlboro Rojo | Fuerza Regida |  |  | 1804142886
+COQUETA | Fuerza Regida |  | Grupo Frontera | 1786262016
+ME JALO | Fuerza Regida |  | Grupo Frontera | 1786262012
+HARLEY QUINN | Fuerza Regida |  | Marshmello | 1712364000
+Sabor Fresa | Fuerza Regida |  |  | 1693489585
+Bebe Dame | Fuerza Regida |  | Grupo Frontera | 1659925720
+BYE | Peso Pluma |  |  | 1694413080
+Ella Baila Sola | Eslabon Armado |  | Peso Pluma | 1677446410
+PRC | Peso Pluma |  | Natanael Cano | 1666398970
+AMG | Natanael Cano |  | Peso Pluma; Gabito Ballesteros | 1655660408
+Por Las Noches | Peso Pluma |  |  | 1727430102
+El Belicón | Peso Pluma |  | Raul Vega | 1654053243
+LUNA | Peso Pluma |  | Junior H | 1694412699
+RUBICON | Peso Pluma |  |  | 1694412801
+BELLAKEO | Peso Pluma |  | Anitta | 1717837513
+ROSONES | Tito Double P |  |  | 1783211314
+EL LOKERON | Tito Double P |  |  | 1761412372
+DOS DÍAS | Tito Double P |  | Peso Pluma | 1761412603
+Tu Boda | Oscar Maydon |  | Fuerza Regida | 1769510706
+La Diabla | Xavi |  |  | 1717441510
+Corazón de Piedra | Xavi |  |  | 1769098731
+un x100to | Grupo Frontera |  | Bad Bunny | 1682500319
+EL AMOR DE SU VIDA | Grupo Frontera |  | Grupo Firme | 1842952477
+Que Vuelvas | Carin leon |  | Grupo Frontera | 1658411881
+Primera Cita | Carin leon |  |  | 1738491388
+El Tóxico | Grupo Firme |  | Carin leon | 1715715980
+Alch Si | Carin leon |  | Grupo Frontera | 1717687654
+Dime Cómo Quieres | Christian Nodal |  | Ángela Aguilar | 1554350503
+Botella Tras Botella | Gera MX |  | Christian Nodal | 1892164629
+Adiós Amor | Christian Nodal |  |  | 1440902525
+Ya No Somos Ni Seremos | Christian Nodal |  |  | 1623851746
+Qué Agonía | Yuridia |  | Ángela Aguilar | 1640762454
+La Bebe | Yng Lvcas |  |  | 1852903734
+El Azul | Junior H |  | Peso Pluma | 1670252659
+Y LLORO | Junior H |  |  | 1709356377
+PIÉNSALO | Junior H |  |  | 1709356909
+Si No Quieres No | Luis R Conriquez |  | Neton Vega | 1884753111
+JGL | Luis R Conriquez |  |  | 6837544538
+Qué Onda | Calle 24 |  | Chino Pacas; Fuerza Regida | 1705125233
+CHANEL | Becky G |  | Peso Pluma | 1679797483
+Gatita | Bellakath |  |  | 6812916907
+Hasta la Raíz | Natalia Lafourcade |  |  | 1055384375
+Nunca Es Suficiente | Los Ángeles Azules |  |  | 1370211920
+Vámonos a Marte | Kevin Kaarl |  |  | 1862621557
+San Lucas | Kevin Kaarl |  |  | 1862621215
+Julieta | LATIN MAFIA |  |  | 1752782807
+Patadas de Ahogado | LATIN MAFIA |  | HUMBE | 1713635115
+fantasmas | HUMBE |  |  | 1870254829
+Sueña lindo, corazón | Macario Martínez |  |  | 1789594197
+Ojitos Mentirosos | Eden Muñoz |  | Tropicalísimo Apache | 6840165694
+Regalo De Dios | Julión Álvarez |  |  | 1713857935
+DtMF | Bad Bunny |  |  | 1787023936
+BAILE INoLVIDABLE | Bad Bunny |  |  | 1787022842
+NUEVAYoL | Bad Bunny |  |  | 1787022572
+EoO | Bad Bunny |  |  | 1787023929
+MONACO | Bad Bunny |  |  | 1710982872
+PERRO NEGRO | Bad Bunny |  | Feid | 1710983279
+Me Porto Bonito | Bad Bunny |  | Chencho Corleone | 1622045634
+Ojitos Lindos | Bad Bunny |  | Bomba Estéreo | 1622045962
+Moscow Mule | Bad Bunny |  |  | 1622045625
+DÁKITI | Bad Bunny |  | JHAYCO | 1542103620
+Si Antes Te Hubiera Conocido | KAROL G |  |  | 1752031539
+TQG | KAROL G |  | Shakira | 1670245868
+PROVENZA | KAROL G |  |  | 1619425410
+LATINA FOREVA | KAROL G |  |  | 1819544623
+BICHOTA | KAROL G |  |  | 1535249794
+CAIRO | KAROL G |  | Ovy On the Drums | 1653647107
+Shakira: Bzrp Music Sessions, Vol. 53 | Bizarrap |  | Shakira | 1731060236
+Soltera | Shakira |  |  | 1769406416
+Te Felicito | Shakira |  | Rauw Alejandro | 1619007597
+Monotonía | Shakira |  | Ozuna | 1649425371
+LUNA | Feid |  | ATL Jacob | 1719170507
+Normal | Feid |  |  | 1631874092
+Classy 101 | Feid |  | Young Miko | 1679990038
+Qué Pasaría... | Rauw Alejandro |  | Bad Bunny | 1775462855
+Khé? | Rauw Alejandro |  | Romeo Santos | 1775463293
+Todo De Ti | Rauw Alejandro |  |  | 1567154924
+capaz (merenguetón) | Alleh |  | Yorghaki | 1852364556
+TU VAS SIN (fav) | Rels B |  |  | 1815278975
+Si No Estás | Íñigo Quintero |  |  | 1678217896
+SUPERESTRELLA | Aitana |  |  | 1814146675
+APT. | ROSÉ |  | Bruno Mars | 1771105935
+Die With A Smile | Lady Gaga |  | Bruno Mars | 1762656732
+Abracadabra | Lady Gaga |  |  | 1837310871
+BIRDS OF A FEATHER | Billie Eilish |  |  | 1739659142
+Ordinary | Alex Warren |  |  | 1793663645
+Espresso | Sabrina Carpenter |  |  | 1744253558
+Flowers | Miley Cyrus |  |  | 1674691586
+Kill Bill | SZA |  |  | 1657869393
+Beautiful Things | Benson Boone |  |  | 1724488124
+Cruel Summer | Taylor Swift |  |  | 1468058171
+Anti-Hero | Taylor Swift |  |  | 1650841515
+Not Like Us | Kendrick Lamar |  |  | 1781353929
+vampire | Olivia Rodrigo |  |  | 1694768031
+End of Beginning | Djo |  |  | 1740299854
+Heat Waves | Glass Animals |  |  | 1508562516
+STAY | The Kid LAROI |  | Justin Bieber | 1574968888
+ATRAVESAO | Rey Quinto |  | Peso Pluma | 6830348841
+DMX (Olivia La Flaka 2) | Natanael Cano |  | Tito Double P; Victor Mendivil; Ovi | 6847368488
+Olimpo | Neton Vega |  | Fuerza Regida | 6825004153
+Es de Tejas | Fuerza Regida |  |  | 6847756123
+Suzuki | Fuerza Regida |  |  | 6812477298
+BbY WOW | KAROL G |  | Judeline; rusowsky | 6796864754
+Vuelve | Anuel AA |  |  | 6818353346
+King of Watches | Omar Camacho |  |  | 6770710132
+EXCESOS | Fuerza Regida |  |  | 1712363845
+Niña Mafia | Victor Mendivil |  |  | 6818554564
+OLIVIA LA FLAKA | Natanael Cano |  | Tito Double P; Victor Mendivil; Ovi | 6814967656
+Yonaguni | Bad Bunny |  |  | 1570323056
+La Noche Perfecta | Fuerza Regida |  | Neton Vega | 6847756142
+gervonta | Peso Pluma |  |  | 1783250950
+ANSIEDAD | Fuerza Regida |  |  | 1804142884
+FES | Victor Mendivil |  | Omar Camacho | 6818554565
+INCREIBLE | Rey Quinto |  |  | 6830349220
+HOLLYWOOD | Peso Pluma |  | Estevan Plazola | 1748016028
+NEL | Fuerza Regida |  |  | 1759045296
+Efecto | Bad Bunny |  |  | 1622045954
+Por Esos Ojos | Fuerza Regida |  |  | 1811903397
+Más Altas Que Bajadas | Natanael Cano |  |  | 1694995919
+Disfruto Lo Malo | Natanael Cano |  |  | 1485388192
+PAYDAY | Wicked Outside |  | Victor Mendivil | 6841153100
+Pacas De Billetes | Natanael Cano |  |  | 1694997864
+TÚ NAME | Fuerza Regida |  |  | 1728939096
+LA CHERRY | Junior H |  |  | 1709356257
+Dónde estás | Barbas |  | Omar Camacho | 6807134201
+LADY GAGA | Peso Pluma |  | Gabito Ballesteros; Junior H | 1694412892
+Vete | Bad Bunny |  |  | 1500776923
+Beretta | Victor Mendivil |  | Tito Double P | 6818554762
+RIKI | Neton Vega |  |  | 6795731291
+Bapesta | Régulo Molina |  | Jorsshh | 1893147496
+Cereza | Victor Mendivil |  |  | 6818554768
+Brillarosa | Fuerza Regida |  |  | 1728939092
+Mente Positiva | Junior H |  |  | 1514900063
+LAS MORRAS | Peso Pluma |  | Blessd | 1694412810
+Cansada | Victor Mendivil |  | Victoria Mendivil | 6818554571
+Callaíta | Bad Bunny |  | Tainy | 1465503235
+Mi Vida Mi Muerte | Neton Vega |  |  | 1793946433
+Asquerosamente Rico | Oscar Maydon |  | Peso Pluma | 1814736418
+LA PATRULLA | Peso Pluma |  | Neton Vega | 1748015823
+Ohtani | Omar Camacho |  |  | 6842753848
+Por Mujeres Cómo Tú | Fuerza Regida |  |  | 6847756138
+Como Jordan | Junior H |  |  | 1608887407
+M&M | Neton Vega |  |  | 1793946427
+Chichabeba | La Obsesion |  | Yeyo; Novato El Flow; Viglezz | 1846217901
+La Ciudad del Sol | Omar Camacho |  | Oscar Maydon | 6770744498
+KOKO | Omar Courtz |  |  | 1877482633
+Gramos | Jimmy Guzman |  |  | 6778980248
+Cuando No Era Cantante (Remix) | El Bogueto |  | Anuel AA; Fuerza Regida; Yung Beef | 6793698180
+Y Todo Para Qué | Fuerza Regida |  |  | 6847756129
+Frecuencia | Los Dareyes De La Sierra |  |  | 1817706421
+4x4 | Omar Camacho |  | Victor Mendivil; Angel Almaguer; $HUPE | 6770744379
+ESCÁPATE | Tito Double P |  | Chino Pacas | 1761412893
+Ráfagas al Viento | Victor Mendivil |  |  | 1745359525
+Sentimental | Fuerza Regida |  |  | 6847756133
+Amor Tumbado | Natanael Cano |  |  | 1492159746
+Amanece | Anuel AA |  | Haze | 1445474682
+3 | Neton Vega |  |  | 1793946421
+Romansexx del Ruido | Feid |  | Álvaro Díaz | 6847771723
+2+2 | Omar Camacho |  | Victor Mendivil | 6770744296
+Mar Azul | Natanael Cano |  |  | 6797946321
+RELOJ | Peso Pluma |  | Ivan Cornejo | 1748016030
+Parka | Omar Camacho |  | Rey Quinto | 6770710104
+Mejores Jordans | Victor Mendivil |  | Oscar Maydon | 1759396133
+LA CANCIÓN | J Balvin |  | Bad Bunny | 1470146813
+Dile a El | Rauw Alejandro |  |  | 1536861744
+MOJABI GHOST | Tainy |  | Bad Bunny | 1709197783
+PUES YA NI PEDO | Chuyin |  | Fuerza Regida | 1892534101
+Ya Fue | Fuerza Regida |  |  | 6847756119
+RARI | Peso Pluma |  |  | 1801066726
+Jacobo Grinberg | Victor Mendivil |  |  | 1804180230
+Que No Quede Huella | Fuerza Regida |  |  | 6847756127
+TÓXICOS | Calle 24 |  |  | 1891769896
+GOET | Victor Mendivil |  |  | 1750566203
+LOS TUYOS SI | Feid |  | Álvaro Díaz | 6847771731
+caperuza | Fuerza Regida |  |  | 1804142893
+Sexo Nama | Anuel AA |  |  | 6839341154
+Otra Noche en Miami | Bad Bunny |  |  | 1447554973
+Te Estoy Correteando | LATIN MAFIA |  | Fred again.. | 6796842545
+No Se Va | Grupo Frontera |  |  | 1844693670
+La Boda del Huitlacoche | Carin leon |  |  | 1888574529
+Ya Supérame | Grupo Firme |  |  | 1715715073
+Quevedo: Bzrp Music Sessions, Vol. 52 | Bizarrap |  | Quevedo | 1632746802
+Golden | HUNTR/X |  | Huntrix; KPop Demon Hunters | 1824324836
+Cada Quien | Grupo Firme |  | Maluma | 1733304267
+Qué Onda Perdida | Grupo Firme |  | Gerardo Coronel | 1716606407

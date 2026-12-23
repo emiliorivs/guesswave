@@ -49,7 +49,7 @@ export const unlock = () => { context(); wake(); };
 
 // Sin ids elige al azar; con ids carga esas, en ese orden.
 export async function pickSongs(count, ids) {
-  const res = await fetch('songs.json');
+  const res = await fetch('songs.json', { cache: 'no-cache' });
   if (!res.ok) throw new Error('songs.json');
   const all = await res.json();
   const songs = ids ? ids.map(id => all.find(s => s.id === id)) : choose(all, count, recentIds());

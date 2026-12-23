@@ -31,11 +31,11 @@ const entry = (r, base = {}) => ({
   id: r.trackId, title: r.trackName, artist: r.artistName, year: Number(r.releaseDate?.slice(0, 4)) || undefined,
   cover: r.artworkUrl100?.replace('100x100', '80x80'), ...base,
 });
-const catalog = songs.map(s => entry(own.find(r => r.trackId === s.id) ?? {}, {
-  id: s.id, title: s.title, artist: s.artist,
+const catalog = songs.map(s => entry(own.find(r => r.trackId === s.id) ?? { artistName: s.artist }, {
+  id: s.id, title: s.title,
   alias: [...s.titleAliases, ...s.artistAliases].join(' ') || undefined,
 }));
-const strip = title => fold(title.replace(/[([].*?[)\]]/g, ' ').replace(/\s-\s.*$/, ''));
+const strip = title => fold(title.replace(/[([].*?[)\]]/g, ' ').replace(/\s-\s.*$/, '').replace(/\/66$/, ''));
 // Otra versión de una canción del juego sería una respuesta "correcta" marcada como error.
 const isOwn = r => songs.some(s => strip(r.trackName) === strip(s.title) && fold(r.artistName).includes(fold(s.artist)));
 const seen = new Set();

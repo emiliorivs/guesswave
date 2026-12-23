@@ -9,7 +9,7 @@ let catalog = [], shown = [], active = 0;
 export const picker = { onPick: () => {} };
 
 let loading;
-export const loadCatalog = () => (loading ??= fetch('catalog.json')
+export const loadCatalog = () => (loading ??= fetch('catalog.json', { cache: 'no-cache' })
   .then(res => { if (!res.ok) throw new Error('catalog.json'); return res.json(); })
   .then(items => { catalog = prepare(items); })
   .catch(error => { loading = null; throw error; }));
