@@ -52,7 +52,8 @@ const SEA_LEVEL = 0.74;
 const ROUND = [0.06, 0.12, 0.2, 0.24, 0.2, 0.12, 0.06];
 // La superficie del agua es un espectro: cada punto es un tono y sube según lo que suena en ese instante.
 const TALLEST = 0.42; // alto máximo respecto a la escena
-const TALLEST_PX = 260; // tope, para que en celular las olas no lleguen al marcador
+const TALLEST_PX = 260; // tope en px
+const TALLEST_WIDE = 0.36; // tope respecto al ancho: en celular las olas quedan más bajas; en escritorio no influye
 let step = 13; // px entre puntos: más juntos en pantallas chicas, para que quepan varias olas
 let bars = new Float32Array(0), target = new Float32Array(0), painted = 0, tilt = 0, rise = 0;
 let iceX = null, seen = 1; // iceberg y barco también vuelven poco a poco al cambiar de canción
@@ -199,10 +200,11 @@ function paint() {
 
   const passed = moveBars(real);
   const time = songTime(passed);
+  const tallest = Math.min(height * TALLEST, TALLEST_PX, width * TALLEST_WIDE);
   const surface = Array.from({ length: bars.length + 1 }, (_, i) => {
     const loud = ROUND.reduce((sum, weight, k) => sum + weight * (bars[i + k - 3] ?? 0), 0);
     const swell = Math.sin(i * step * 0.019 + now * 0.9) * height * 0.018; // vaivén, también sin música
-    return sea - swell - loud * Math.min(height * TALLEST, TALLEST_PX);
+    return sea - swell - loud * tallest;
   });
   const waterAt = x => {
     const p = Math.max(0, Math.min(surface.length - 1.001, x / step)), i = Math.floor(p);
