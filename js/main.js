@@ -105,7 +105,7 @@ async function prepareRound() {
       if (current.go === index) countdown();
       return;
     }
-    $('round-note').textContent = 'Dale play cuando estés listo. No hay pausa.';
+    $('round-note').textContent = '';
     $('play').disabled = false;
     $('play').focus();
   } catch {

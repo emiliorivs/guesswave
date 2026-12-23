@@ -191,7 +191,7 @@ function paint() {
     c.fillStyle = deep;
     c.fillRect(0, top, width, full - top);
     c.restore();
-    c.strokeStyle = '#fff7d7';
+    c.strokeStyle = '#ffffff';
     c.lineWidth = 5;
     c.lineJoin = 'round';
     c.stroke(trace(new Path2D(`M0 ${surface[0]}`)));
