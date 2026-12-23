@@ -46,7 +46,7 @@ Los movimientos (saltar, hundirse, morder) están en `js/scene.js`.
 
 - Tiempo por canción, canciones por partida y puntos: `js/config.js`.
 - Conteo animado de puntos (duración y número de pops): `COUNT`, en `js/config.js`. El sonido es `pop`, en `js/audio.js`.
-- La ola de barras: separación, grosor y alto en `js/scene.js` (`STEP`, `THICK`, `TALLEST`); sensibilidad en `readSpectrum`, en `js/audio.js`.
+- La ola: alto y redondez en `js/scene.js` (`TALLEST`, `ROUND`); sensibilidad en `readSpectrum`, en `js/audio.js`.
 - Canciones: edita `tools/songs.txt` y corre `npm run songs`. También rehace `catalog.json`, las opciones del buscador.
 
 ## Límites actuales
