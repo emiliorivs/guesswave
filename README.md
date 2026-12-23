@@ -1,6 +1,6 @@
 # Guesswave
 
-Adivina la canción antes de que el barco choque con el iceberg. La ola es el audio real de la canción.
+Adivina la canción antes de que el barco choque con el iceberg. La ola es el espectro en vivo de la canción: graves a la izquierda, agudos a la derecha.
 
 - **Aciertas** canción y artista: sumas puntos.
 - **Se acaba el tiempo:** chocas con el iceberg.
@@ -37,7 +37,7 @@ boat: { src: 'assets/boat.png', width: 110, frames: 8, fps: 12 },
 - La imagen se centra en su posición. El barco y el tiburón miran a la derecha.
 - El iceberg, el cielo y el agua ya son arte final. Faltan barco (120×125) y tiburón (210×125). Exporta al doble para que se vea nítido.
 - El tiburón dura 1.5 s; usa `loop: false`.
-- La ola del frente tapa la parte de abajo de las tres figuras, así que dibújalas completas, con su parte sumergida.
+- El agua tapa la parte de abajo de las tres figuras, así que dibújalas completas, con su parte sumergida.
 - Colores: cielo `#a18ace` a `#ffb598`, agua `#0286a9`, fondo `#083956`, línea `#fff7d7`, crema `#ffecc8`, coral `#ee5f6e`.
 
 Los movimientos (saltar, hundirse, morder) están en `js/scene.js`.
@@ -46,6 +46,7 @@ Los movimientos (saltar, hundirse, morder) están en `js/scene.js`.
 
 - Tiempo por canción, canciones por partida y puntos: `js/config.js`.
 - Conteo animado de puntos (duración y número de pops): `COUNT`, en `js/config.js`. El sonido es `pop`, en `js/audio.js`.
+- La ola de barras: separación, grosor y alto en `js/scene.js` (`STEP`, `THICK`, `TALLEST`); sensibilidad en `readSpectrum`, en `js/audio.js`.
 - Canciones: edita `tools/songs.txt` y corre `npm run songs`. También rehace `catalog.json`, las opciones del buscador.
 
 ## Límites actuales

@@ -1,4 +1,4 @@
-import { levelAt } from './audio.js';
+import { readSpectrum } from './audio.js';
 import { draw } from './art.js';
 import { BACKDROP } from './config.js';
 
@@ -30,7 +30,7 @@ resize.observe(player);
 
 // Lo que la escena necesita saber; main.js lo actualiza.
 // ending: null | 'win' | 'iceberg' | 'shark'
-export const scene = { bands: null, duration: 20, time: () => 0, ending: null, endedAt: 0 };
+export const scene = { duration: 20, time: () => 0, ending: null, endedAt: 0 };
 
 export function endWith(ending) {
   scene.ending = ending;
@@ -38,13 +38,23 @@ export function endWith(ending) {
 }
 
 const SEA_LEVEL = 0.74; // igual que el top de #play en style.css
-const crest = v => 2 * Math.abs(Math.sin(v / 2)) - 1; // cresta en punta, valle redondo
-// De atrás hacia adelante: agudos en crestas, medios, y graves en olas anchas. El barco va en la última.
-const LAYERS = [
-  { band: 2, size: 0.10, lift: 0.11, freq: 0.085, drift: 1.6, shape: crest, color: '#6fd3d0' },
-  { band: 1, size: 0.11, lift: 0.055, freq: 0.036, drift: -1.2, shape: Math.sin, color: '#22a9b9' },
-  { band: 0, size: 0.15, lift: 0, freq: 0.019, drift: 0.9, shape: Math.sin, color: '#0286a9' },
-];
+// La ola es un espectro: cada barra es un tono y sube según lo que suena en ese instante.
+const STEP = 13, THICK = 8, TALLEST = 0.4; // px entre barras, grosor, y alto respecto a la escena
+let bars = new Float32Array(0), target = new Float32Array(0), painted = 0, tilt = 0, rise = 0;
+
+function moveBars(now) {
+  const count = Math.ceil(width / STEP);
+  if (bars.length !== count) { bars = new Float32Array(count); target = new Float32Array(count); }
+  const passed = Math.min(0.1, now - painted);
+  painted = now;
+  readSpectrum(target);
+  const idle = calm.matches ? 0 : 0.035;
+  for (let i = 0; i < count; i++) {
+    const goal = Math.max(target[i], idle * (1 + Math.sin(i * 0.45 - now * 2)));
+    bars[i] += (goal - bars[i]) * (1 - Math.exp(-passed * (goal > bars[i] ? 30 : 9))); // sube rápido, baja suave
+  }
+  return passed;
+}
 
 function circle(x, y, r, color) {
   c.fillStyle = color;
@@ -136,42 +146,37 @@ function paint() {
   const speed = Math.max(3, (width - contact - 75 * scale) / scene.duration); // px por segundo
   const time = scene.time();
 
-  // Promedia lo que cabe en unos 14 px; si no, en pantallas chicas la línea sale rasposa.
-  const near = 7 / speed;
-  const loudness = (band, at) => (levelAt(band, at - near) + levelAt(band, at - near / 2) + levelAt(band, at)
-    + levelAt(band, at + near / 2) + levelAt(band, at + near)) / 5;
-
-  // La onda se desliza hacia la izquierda; el barco nunca cambia de x.
-  const waveY = (layer, x) => {
-    const at = time + (x - boatX) / speed;
-    const loud = scene.bands && at >= 0 ? loudness(scene.bands[layer.band], at) : 0;
-    const swell = 0.16 + 0.84 * loud;
-    return sea - height * layer.lift
-      + height * layer.size * swell * layer.shape((x + time * speed) * layer.freq + now * layer.drift);
-  };
-  const wave = layer => {
-    const line = new Path2D(), body = new Path2D();
-    body.moveTo(0, full);
-    for (let x = 0; x <= width + 3; x += 3) {
-      const y = waveY(layer, x);
-      line.lineTo(x, y);
-      body.lineTo(x, y);
+  const passed = moveBars(real);
+  const barHeight = i => THICK / 2 + (bars[i] ?? 0) * height * TALLEST;
+  const drawBars = (color, from, way, thick = THICK) => {
+    const first = (width - (bars.length - 1) * STEP) / 2;
+    c.strokeStyle = color;
+    c.lineCap = 'round';
+    c.lineWidth = thick;
+    c.beginPath();
+    for (let i = 0; i < bars.length; i++) {
+      c.moveTo(first + i * STEP, from);
+      c.lineTo(first + i * STEP, from + way * barHeight(i));
     }
-    body.lineTo(width + 3, full);
-    c.fillStyle = layer.color;
-    c.fill(body);
-    if (layer.band === 0) underwater(body);
-    c.strokeStyle = '#fff7d7';
-    c.lineWidth = layer.band === 0 ? 5 : 1.5;
-    c.lineJoin = 'round';
-    c.stroke(line);
+    c.stroke();
+  };
+  // Alto promedio de las barras alrededor de x, para que el barco las monte sin brincar de una en una.
+  const lift = x => {
+    const mid = x / STEP, reach = Math.max(2, 26 * scale / STEP);
+    let sum = 0, n = 0;
+    for (let i = Math.max(0, Math.round(mid - reach)); i <= mid + reach && i < bars.length; i++) { sum += barHeight(i); n++; }
+    return n ? sum / n : 0;
   };
 
   // Dentro del agua se ve la textura, la parte hundida del iceberg y la oscuridad del fondo.
-  const underwater = body => {
-    const top = sea - height * 0.16;
+  const underwater = () => {
+    const top = sea;
     c.save();
-    c.clip(body);
+    c.beginPath();
+    c.rect(0, top, width, full - top);
+    c.clip();
+    c.fillStyle = '#0286a9';
+    c.fillRect(0, top, width, full - top);
     tile(backdrop.water, top, full - top, time * speed * 0.6);
     draw(c, 'iceberg', { ...iceberg, alpha: iceberg.alpha * 0.5 });
     const deep = c.createLinearGradient(0, sea, 0, height * 1.12);
@@ -184,8 +189,6 @@ function paint() {
 
   sky(time * speed);
   record(time);
-  wave(LAYERS[0]);
-  wave(LAYERS[1]);
 
   const won = scene.ending === 'win';
   const iceberg = {
@@ -195,12 +198,14 @@ function paint() {
   };
   draw(c, 'iceberg', iceberg);
 
-  const front = LAYERS[2], reach = 34 * scale;
-  const bow = waveY(front, boatX + reach), stern = waveY(front, boatX - reach);
-  const boat = {
-    x: boatX, y: (bow + stern) / 2 - 14 * scale,
-    angle: Math.atan2(bow - stern, reach * 2) * 0.6, scale, seconds: now,
-  };
+  // Las barras van detrás del barco, que sube y se inclina con ellas.
+  drawBars('rgba(27, 20, 70, 0.3)', sea - THICK / 2, -1, THICK + 3); // contorno, para que se vean sobre el disco
+  drawBars('#fff7d7', sea - THICK / 2, -1);
+  const reach = 34 * scale, bow = lift(boatX + reach), stern = lift(boatX - reach);
+  const ease = 1 - Math.exp(-passed * 14);
+  rise += (Math.min((bow + stern) / 2, height * 0.16) - rise) * ease;
+  tilt += (Math.atan2(stern - bow, reach * 2) * 0.45 - tilt) * ease;
+  const boat = { x: boatX, y: sea - rise - 14 * scale, angle: tilt, scale, seconds: now };
   if (won) boat.y -= Math.abs(Math.sin(Math.min(since, 1.2) / 1.2 * Math.PI * 2)) * 60 * scale;
   if (scene.ending === 'iceberg') {
     boat.angle -= Math.min(1.1, since * 1.2);
@@ -220,8 +225,9 @@ function paint() {
   }
   if (scene.ending) splash(boatX, sea, since - (scene.ending === 'win' ? 0.55 : 0.1), scale);
 
-  // La ola del frente tapa lo que está sumergido.
-  wave(front);
+  // El agua tapa lo que está sumergido y refleja las barras.
+  underwater();
+  drawBars('rgba(255, 247, 215, 0.16)', sea + THICK, 0.5);
 }
 
 (function loop() {

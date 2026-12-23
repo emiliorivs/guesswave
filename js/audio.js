@@ -1,7 +1,6 @@
 import { COUNTRY } from './config.js';
 
-const RATE = 30; // muestras de volumen por segundo
-let ctx, master, volume = 1;
+let ctx, master, analyser, volume = 1;
 function context() {
   if (!ctx) {
     // En iPhone, sin esto el juego se calla cuando el teléfono está en modo silencio.
@@ -13,6 +12,10 @@ function context() {
     master = ctx.createGain();
     master.gain.value = volume;
     master.connect(ctx.destination);
+    // Se mide antes del volumen: con el juego en silencio las barras se siguen moviendo.
+    analyser = ctx.createAnalyser();
+    analyser.fftSize = 4096;
+    analyser.smoothingTimeConstant = 0.6;
   }
   return ctx;
 }
@@ -70,42 +73,44 @@ export async function pickSongs(count, ids) {
 export async function loadClip(url) {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`audio ${res.status}`);
-  const buffer = await context().decodeAudioData(await res.arrayBuffer());
-  return { buffer, bands: analyse(buffer) };
+  return { buffer: await context().decodeAudioData(await res.arrayBuffer()) };
 }
 
-// Separa graves, medios y agudos y mide el volumen de cada banda en el tiempo.
-function analyse(buffer) {
-  const data = buffer.getChannelData(0);
-  const hop = Math.floor(buffer.sampleRate / RATE);
-  const coef = hz => 1 - Math.exp(-2 * Math.PI * hz / buffer.sampleRate);
-  const cLow = coef(200), cMid = coef(2000);
-  const bands = [[], [], []];
-  let low = 0, mid = 0, sums = [0, 0, 0];
-  for (let i = 0; i < data.length; i++) {
-    low += cLow * (data[i] - low);
-    mid += cMid * (data[i] - mid);
-    sums[0] += low * low;
-    sums[1] += (mid - low) ** 2;
-    sums[2] += (data[i] - mid) ** 2;
-    if ((i + 1) % hop === 0) {
-      sums.forEach((sum, b) => bands[b].push(Math.sqrt(sum / hop)));
-      sums = [0, 0, 0];
+// Llena bars (de 0 a 1) con lo que suena ahora mismo: graves a la izquierda, agudos a la derecha.
+const LOWEST = 45, HIGHEST = 11000, FLOOR = -72, CEILING = -22; // Hz y decibeles
+let bins = null;
+export function readSpectrum(bars) {
+  if (!analyser || ctx.state !== 'running') return bars.fill(0);
+  bins ??= new Float32Array(analyser.frequencyBinCount);
+  analyser.getFloatFrequencyData(bins);
+  const raw = new Float32Array(bars.length);
+  const perHz = analyser.fftSize / ctx.sampleRate, last = bins.length - 2;
+  const at = i => Math.min(last, LOWEST * (HIGHEST / LOWEST) ** (i / bars.length) * perHz);
+  for (let i = 0; i < bars.length; i++) {
+    const from = at(i), to = at(i + 1);
+    let level = -Infinity;
+    for (let b = Math.ceil(from); b < to; b++) level = Math.max(level, bins[b]);
+    if (level === -Infinity) { // barra más angosta que una muestra: se calcula entre dos
+      const mid = (from + to) / 2, b = Math.floor(mid);
+      level = bins[b] + (bins[b + 1] - bins[b]) * (mid - b);
     }
+    // Los agudos siempre traen menos energía: se compensan para que también se muevan.
+    level += 20 * (i / bars.length);
+    const v = Math.min(1, Math.max(0, (level - FLOOR) / (CEILING - FLOOR)));
+    raw[i] = Number.isFinite(v) ? v : 0;
   }
-  return bands.map(band => {
-    const peak = [...band].sort((a, b) => a - b)[Math.floor(band.length * 0.95)] || 1;
-    return band.map((_, i) => {
-      const near = band.slice(Math.max(0, i - 2), i + 3);
-      return Math.min(1, near.reduce((a, b) => a + b, 0) / near.length / peak);
-    });
+  // Solo destaca lo que suena más fuerte que sus vecinos: picos claros sobre una línea baja.
+  const near = Math.max(4, Math.round(bars.length / 7));
+  const peaks = raw.map((v, i) => {
+    const around = raw.subarray(Math.max(0, i - near), i + near + 1);
+    const mean = around.reduce((a, b) => a + b, 0) / around.length;
+    return Math.min(1, Math.max(0, v - 0.78 * mean) / 0.36) ** 1.9;
   });
-}
-
-export function levelAt(band, seconds) {
-  const p = Math.max(0, seconds * RATE), i = Math.floor(p);
-  const a = band[i] ?? 0, b = band[i + 1] ?? a;
-  return a + (b - a) * (p - i);
+  // Cada pico levanta un poco a los de al lado, para que parezca una ola y no un peine.
+  for (let i = 0; i < bars.length; i++) {
+    bars[i] = Math.max(peaks[i], 0.55 * Math.max(peaks[i - 1] ?? 0, peaks[i + 1] ?? 0), 0.22 * Math.max(peaks[i - 2] ?? 0, peaks[i + 2] ?? 0));
+  }
+  return bars;
 }
 
 export async function play(clip, seconds, onEnd) {
@@ -114,6 +119,7 @@ export async function play(clip, seconds, onEnd) {
   const source = ac.createBufferSource(), gain = ac.createGain();
   source.buffer = clip.buffer;
   source.connect(gain).connect(master);
+  gain.connect(analyser);
   source.onended = onEnd;
   const began = ac.currentTime;
   source.start(began, 0, seconds);

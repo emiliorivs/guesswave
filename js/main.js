@@ -21,8 +21,8 @@ function show(view) {
   document.querySelectorAll('#panel [data-view]').forEach(el => { el.hidden = el.dataset.view !== view; });
 }
 
-function resetScene(duration = SECONDS_PER_SONG, bands = null) {
-  Object.assign(scene, { bands, duration, time: () => 0, ending: null });
+function resetScene(duration = SECONDS_PER_SONG) {
+  Object.assign(scene, { duration, time: () => 0, ending: null });
 }
 
 function menu() {
@@ -92,7 +92,7 @@ async function prepareRound() {
     if (stale()) return;
     const duration = Math.min(SECONDS_PER_SONG, clip.buffer.duration);
     round = { song: current.songs[index], clip, duration, sound: null };
-    resetScene(duration, clip.bands);
+    resetScene(duration);
     clipFor(index + 1);
     if (room) {
       $('round-note').textContent = 'Esperando a que carguen todos…';
