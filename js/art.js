@@ -51,13 +51,12 @@ const shapes = {
     fill(c, '#fff', 'M86 -17q-3 11 -9 3.5zM75 -12q-3 11 -9 4zM64 -7q-3 10 -9 4zM53 -2q-3 9 -8 3.5z');
     fill(c, body, 'M-14 30Q-22 58 -46 66Q-46 44 -36 28z');
     fill(c, dark, 'M-14 30Q-22 58 -46 66Q-32 48 -27 29z');
-    // Branquias, nariz, ojo y cachete
+    // Branquias, nariz y ojo
     line(c, dark, 3, 'M10 -14Q3 -4 8 7M0 -13Q-7 -3 -2 8M-10 -11Q-17 -2 -12 8');
     fill(c, dark, 'M76 -24q5 -2 7 2q-5 2 -7 -2z');
     fill(c, '#fff', 'M42 -28a10 10 0 1 0 .1 0z');
     fill(c, INK, 'M45 -24a6 6 0 1 0 .1 0z');
     fill(c, '#fff', 'M47.5 -22a2.2 2.2 0 1 0 .1 0z');
-    fill(c, '#ee9c9c', 'M22 -1a5 3.5 0 1 0 10 0a5 3.5 0 1 0 -10 0z');
   },
 };
 
