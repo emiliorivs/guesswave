@@ -38,7 +38,7 @@ boat: { src: 'assets/boat.png', width: 110, frames: 8, fps: 12 },
 - El iceberg, el cielo y el agua ya son arte final. Faltan barco (120×125) y tiburón (210×125). Exporta al doble para que se vea nítido.
 - El tiburón dura 1.5 s; usa `loop: false`.
 - El agua tapa la parte de abajo de las tres figuras, así que dibújalas completas, con su parte sumergida.
-- Colores: cielo `#a18ace` a `#ffb598`, agua `#0286a9`, fondo `#083956`. Tintas de cartel: naranja `#ff5a3c`, dorado `#ffc23d`, blanco y contorno azul noche `#1b1446` de unos 5 px en todas las figuras.
+- Colores, suaves y poco saturados: cielo `#a497be` a `#efc0ad`, agua `#3a8193`, fondo `#1d4656`, marfil `#faf8f5`, tinta `#2a2544` y un solo acento, barro `#bd6249`. `sky-suave.webp` y `water-suave.webp` son los dibujos originales con menos saturación.
 
 Los movimientos (saltar, hundirse, morder) están en `js/scene.js`.
 

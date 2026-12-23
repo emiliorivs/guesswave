@@ -21,4 +21,4 @@ export const ART = {
   shark: null,
 };
 // Fondos: se repiten en espejo hacia los lados mientras el barco avanza.
-export const BACKDROP = { sky: 'assets/sky.webp', water: 'assets/water.webp' };
+export const BACKDROP = { sky: 'assets/sky-suave.webp', water: 'assets/water-suave.webp' };

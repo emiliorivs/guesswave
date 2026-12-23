@@ -91,8 +91,8 @@ function tile(img, y, h, offset) {
 
 function sky(travel) {
   const glow = c.createLinearGradient(0, 0, 0, height * SEA_LEVEL);
-  glow.addColorStop(0, '#a18ace');
-  glow.addColorStop(1, '#ffb598');
+  glow.addColorStop(0, '#a497be');
+  glow.addColorStop(1, '#efc0ad');
   c.fillStyle = glow;
   c.fillRect(0, 0, width, height);
   tile(backdrop.sky, 0, height * SEA_LEVEL, travel * 0.12);
@@ -107,16 +107,15 @@ function record(time) {
   light.addColorStop(0, 'rgba(255, 240, 180, 0.55)');
   light.addColorStop(1, 'rgba(255, 240, 180, 0)');
   circle(0, 0, r * 1.5, light);
-  circle(0, 0, r + 4, '#1b1446');
-  circle(0, 0, r, '#fff0b8');
-  c.strokeStyle = '#ffd88f';
+  circle(0, 0, r, '#f6e9cd');
+  c.strokeStyle = '#e6d0a6';
   c.lineWidth = Math.max(1, r * 0.012);
   for (let ring = 0.46; ring < 0.97; ring += 0.085) {
     c.beginPath();
     c.arc(0, 0, r * ring, 0, Math.PI * 2);
     c.stroke();
   }
-  c.fillStyle = '#fffbe6'; // el brillo no gira, como en un disco real
+  c.fillStyle = '#fdf7ea'; // el brillo no gira, como en un disco real
   for (const from of [-2.5, 0.64]) {
     c.beginPath();
     c.arc(0, 0, r * 0.95, from, from + 0.32);
@@ -124,12 +123,11 @@ function record(time) {
     c.fill();
   }
   c.rotate(calm.matches ? 0 : time * 3.49); // 33 rpm
-  circle(0, 0, r * 0.35, '#1b1446');
-  circle(0, 0, r * 0.35 - 4, '#ff5a3c');
-  c.fillStyle = '#1b1446';
+  circle(0, 0, r * 0.35, '#cf7961');
+  c.fillStyle = '#2a2544';
   c.fillRect(-r * 0.2, -r * 0.2, r * 0.4, r * 0.05);
   c.fillRect(-r * 0.13, -r * 0.11, r * 0.26, r * 0.03);
-  circle(0, 0, r * 0.035, '#1b1446');
+  circle(0, 0, r * 0.035, '#2a2544');
   c.restore();
 }
 
@@ -185,24 +183,20 @@ function paint() {
     body.lineTo(width + step, full);
     c.save();
     c.clip(body);
-    c.fillStyle = '#0286a9';
+    c.fillStyle = '#3a8193';
     c.fillRect(0, top, width, full - top);
     tile(backdrop.water, sea - height * 0.42, full - sea + height * 0.42, time * speed * 0.6);
     draw(c, 'iceberg', { ...iceberg, alpha: iceberg.alpha * 0.5 });
     const deep = c.createLinearGradient(0, sea, 0, height * 1.12);
-    deep.addColorStop(0, 'rgba(8, 57, 86, 0)');
-    deep.addColorStop(1, 'rgba(8, 57, 86, 0.45)');
+    deep.addColorStop(0, 'rgba(29, 70, 86, 0)');
+    deep.addColorStop(1, 'rgba(29, 70, 86, 0.6)');
     c.fillStyle = deep;
     c.fillRect(0, top, width, full - top);
     c.restore();
-    // Espuma blanca entre dos líneas de tinta, como en un cartel.
-    const crest = trace(new Path2D(`M0 ${surface[0]}`));
+    c.strokeStyle = '#faf8f5';
+    c.lineWidth = 4;
     c.lineJoin = 'round';
-    for (const [color, thick] of [['#1b1446', 13], ['#ffffff', 5]]) {
-      c.strokeStyle = color;
-      c.lineWidth = thick;
-      c.stroke(crest);
-    }
+    c.stroke(trace(new Path2D(`M0 ${surface[0]}`)));
   };
 
   sky(time * speed);
