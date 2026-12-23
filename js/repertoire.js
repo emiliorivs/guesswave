@@ -18,6 +18,17 @@ export function choose(all, count, recent, random = Math.random) {
   return picked;
 }
 
+// Una canción por cada grupo de mix (null = cualquiera), sin repetir artista y en orden sorteado.
+export function chooseMix(all, mix, recent, random = Math.random) {
+  const picked = [];
+  for (const group of mix) {
+    const left = all.filter(s => (!group || s.group === group) && !picked.some(p => p.id === s.id));
+    const fresh = left.filter(s => !picked.some(p => p.artist === s.artist));
+    picked.push(...choose(fresh.length ? fresh : left, 1, recent, random));
+  }
+  return picked.map(song => ({ song, luck: random() })).sort((a, b) => a.luck - b.luck).map(o => o.song);
+}
+
 // Una canción de cada nivel, de la más conocida a la menos conocida.
 export function chooseByLevel(all, recent, random) {
   const levels = [...new Set(all.map(s => s.level))].sort((a, b) => a - b);

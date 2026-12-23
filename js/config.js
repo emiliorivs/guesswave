@@ -1,6 +1,9 @@
 // Todo lo que se ajusta sin tocar la lógica del juego.
 export const SECONDS_PER_SONG = 20; // las muestras duran 30 como máximo
 export const SONGS_PER_GAME = 5;
+// Grupos de tools/songs.txt que lleva cada partida, una canción por lugar. null = sorpresa, de cualquier grupo.
+// El orden en que suenan se sortea.
+export const MIX = ['clasicos', 'exitos', 'espanol', 'perreo', null];
 export const SCORE = { base: 100, speed: 100, streakStep: 25, streakMax: 100 };
 // Conteo de puntos: duración y cuántos números (y pops) muestra como máximo.
 export const COUNT = { ms: 1500, maxSteps: 24 };

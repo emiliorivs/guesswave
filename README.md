@@ -48,6 +48,8 @@ Los movimientos (saltar, hundirse, morder) están en `js/scene.js`.
 - Conteo animado de puntos (duración y número de pops): `COUNT`, en `js/config.js`. El sonido es `pop`, en `js/audio.js`.
 - La ola: alto y redondez en `js/scene.js` (`TALLEST`, `ROUND`); sensibilidad en `readSpectrum`, en `js/audio.js`.
 - Canciones: edita `tools/songs.txt` y corre `npm run songs`. También rehace `catalog.json`, las opciones del buscador.
+- Criterio de la lista: canciones que casi cualquiera reconoce. `clasicos`, `exitos` y `perreo` pasan de mil millones de reproducciones en Spotify (kworb.net); `espanol` y `regional` se eligen a mano. Máximo dos por artista.
+- Partidas mezcladas: cada una lleva un clásico, un éxito, una en español, una de perreo y una sorpresa. Se cambia en `MIX`, en `js/config.js`; los grupos son las líneas con `#` de `tools/songs.txt`.
 - «¿Who Knows More Ball?»: agrega artistas en `tools/ball.txt` y corre `npm run ball`. Los 5 niveles salen de las reproducciones totales en Spotify, según kworb.net. Las reglas del modo están en `js/ball.js`.
 
 ## Límites actuales

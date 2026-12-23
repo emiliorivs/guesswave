@@ -1,5 +1,5 @@
-import { COUNTRY, SONGS_PER_GAME } from './config.js';
-import { choose, chooseByLevel, recentIds, remember } from './repertoire.js';
+import { COUNTRY, MIX } from './config.js';
+import { chooseMix, chooseByLevel, recentIds, remember } from './repertoire.js';
 
 let ctx, master, analyser, volume = 1;
 function context() {
@@ -57,7 +57,7 @@ export async function pickSongs({ ids, artist } = {}) {
   }
   const recent = recentIds(artist?.id);
   const found = ids ? ids.map(id => all.find(s => s.id === id))
-    : artist ? chooseByLevel(all, recent) : choose(all, SONGS_PER_GAME, recent);
+    : artist ? chooseByLevel(all, recent) : chooseMix(all, MIX, recent);
   if (found.includes(undefined)) throw new Error('songs.json'); // versiones distintas del juego
   remember(found.map(s => s.id), all.length, artist?.id);
   const songs = found.map(song => ({ ...song }));
