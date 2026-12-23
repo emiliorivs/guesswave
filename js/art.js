@@ -17,8 +17,8 @@ const shapes = {
     fill(c, '#ffd9c2', 'M6 -74Q26 -40 20 -7Q12 -6 6 -8z');
     fill(c, '#ee5f6e', 'M-8 -58Q-42 -34 -44 -10Q-26 -5 -8 -9z');
     fill(c, INK, 'M2 -78L26 -88L2 -96z');
-    fill(c, '#d3ad8c', 'M-58 -6Q0 8 64 -10Q56 28 28 30H-28Q-52 28 -58 -6z');
-    fill(c, '#b48a6b', 'M-55 8Q0 20 59 6Q50 28 28 30H-28Q-49 28 -55 8z');
+    fill(c, '#ffd9c2', 'M-58 -6Q0 8 64 -10Q56 28 28 30H-28Q-52 28 -58 -6z');
+    fill(c, '#ee9c86', 'M-55 8Q0 20 59 6Q50 28 28 30H-28Q-49 28 -55 8z');
   },
   iceberg(c) {
     fill(c, '#fff', 'M-76 70L-62 -20L-44 -34L-30 -104L-6 -146L14 -108L30 -96L46 -44L64 -26L76 70z');
@@ -36,7 +36,7 @@ const shapes = {
     fill(c, body, 'M-26 -26Q-20 -62 -44 -76Q8 -66 20 -30z');
     fill(c, dark, 'M-2 -28Q-6 -58 -44 -76Q8 -66 20 -30z');
     // Boca y mandíbula
-    fill(c, '#a52a3c', `M30 4L88 -18L${84 - bite * 4} ${28 - bite * 22}L40 24z`);
+    fill(c, '#a52a3c', `M30 4L88 -18L${82 + bite * 2} ${28 - bite * 18}L40 24z`);
     c.save();
     c.translate(34, 14);
     c.rotate(-0.36 * bite);
