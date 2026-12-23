@@ -10,7 +10,10 @@ const ENDING_MS = 1600;
 let game = null;   // partida: { name, level, songs, clips, index, score, streak }
 let round = null;  // canción actual: { song, duration, sound }
 
-const show = view => document.querySelectorAll('[data-view]').forEach(el => { el.hidden = el.dataset.view !== view; });
+function show(view) {
+  document.body.dataset.screen = view;
+  document.querySelectorAll('#panel [data-view]').forEach(el => { el.hidden = el.dataset.view !== view; });
+}
 
 for (const [id, level] of Object.entries(LEVELS)) {
   const label = document.createElement('label'), input = document.createElement('input');
@@ -49,6 +52,11 @@ function clipFor(index) {
 function updateHud() {
   $('hud').hidden = false;
   $('hud-song').textContent = `Canción ${game.index + 1} de ${game.songs.length}`;
+  $('hud-dots').replaceChildren(...game.songs.map((_, i) => {
+    const dot = document.createElement('i');
+    dot.className = game.results[i] ?? (i === game.index ? 'now' : '');
+    return dot;
+  }));
   $('hud-streak').textContent = game.streak > 1 ? `Racha ${game.streak}` : '';
   $('hud-score').textContent = `${game.score} pts`;
 }
@@ -59,6 +67,9 @@ async function prepareRound() {
   updateHud();
   $('guess').reset();
   setGuessing(false);
+  setPlayButton(false);
+  $('play').hidden = false;
+  $('play').disabled = true;
   $('round-note').textContent = 'Cargando canción…';
   show('round');
   try {
@@ -68,7 +79,6 @@ async function prepareRound() {
     round = { song: current.songs[current.index], clip, duration, sound: null };
     resetScene(duration, clip.bands);
     $('round-note').textContent = 'Dale play cuando estés listo.';
-    $('play').hidden = false;
     $('play').disabled = false;
     $('play').focus();
     clipFor(current.index + 1);
@@ -81,17 +91,34 @@ function setGuessing(on) {
   $('guess').querySelectorAll('input, button').forEach(el => { el.disabled = !on; });
 }
 
+function setPlayButton(playing) {
+  $('play').classList.toggle('playing', playing);
+  $('play').setAttribute('aria-label', playing ? 'Pausar canción' : 'Reproducir canción');
+}
+
 $('play').addEventListener('click', async () => {
-  $('play').disabled = true;
   const current = round;
-  current.sound = await play(current.clip, current.duration, () => finish('iceberg'));
-  scene.time = current.sound.time;
-  $('play').hidden = true;
-  $('clock').hidden = false;
-  $('round-note').textContent = '';
-  setGuessing(true);
-  $('guess-title').focus();
-  tick(current);
+  if (!current) return;
+  $('play').disabled = true;
+  if (!current.sound) {
+    current.sound = await play(current.clip, current.duration, () => finish('iceberg'));
+    scene.time = current.sound.time;
+    $('clock').hidden = false;
+    setGuessing(true);
+    tick(current);
+    // En celular no se abre el teclado al empezar, para no tapar la ola.
+    if (matchMedia('(pointer: fine)').matches) $('guess-title').focus();
+  } else if (current.sound.paused) {
+    await current.sound.resume();
+  } else {
+    await current.sound.pause();
+    if (round === current) ($('guess-title').value ? $('guess-artist') : $('guess-title')).focus();
+  }
+  if (round !== current) return;
+  const { paused } = current.sound;
+  setPlayButton(!paused);
+  $('round-note').textContent = paused ? 'En pausa. Escribe con calma y dale play para seguir.' : '';
+  $('play').disabled = false;
 });
 
 function tick(current) {
@@ -115,7 +142,9 @@ function finish(ending) {
   scene.time = () => stoppedAt;
   endWith(ending);
   setGuessing(false);
-  $('clock').hidden = true;
+  $('clock').hidden = $('play').hidden = true;
+  $('round-note').textContent = '';
+  game.results[game.index] = ending === 'win' ? 'won' : 'lost';
 
   let points = 0;
   if (ending === 'win') {
@@ -129,6 +158,8 @@ function finish(ending) {
   $('result-song').textContent = `${song.title}, de ${song.artist}`;
   $('result-points').textContent = `+${points} puntos`;
   $('result-link').href = song.link;
+  $('result-cover').hidden = !song.cover;
+  if (song.cover) $('result-cover').src = song.cover;
   $('next').textContent = game.index + 1 < game.songs.length ? 'Siguiente canción' : 'Ver resultado';
   setTimeout(() => { show('result'); $('next').focus(); }, ENDING_MS);
 }
@@ -168,7 +199,7 @@ $('start').addEventListener('submit', async event => {
   if (button) button.disabled = true;
   try {
     const songs = await pickSongs(SONGS_PER_GAME);
-    game = { name, level, songs, clips: [], index: 0, score: 0, streak: 0 };
+    game = { name, level, songs, clips: [], results: [], index: 0, score: 0, streak: 0 };
     prepareRound();
   } catch {
     fail('No se pudo cargar la lista de canciones. Intenta otra vez.');

@@ -4,28 +4,34 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Guesswave</title>
+<meta name="theme-color" content="#ff9dbd">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;600;800&family=Shrikhand&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
-  <h1>Guesswave</h1>
-  <p id="hud" hidden><span id="hud-song"></span><span id="hud-streak"></span><strong id="hud-score"></strong></p>
+  <h1 aria-label="Guesswave"><span>G</span><span>u</span><span>e</span><span>s</span><span>s</span><span>w</span><span>a</span><span>v</span><span>e</span></h1>
+  <p id="hud" hidden><span id="hud-song"></span><span id="hud-dots" aria-hidden="true"></span><span id="hud-streak"></span><strong id="hud-score"></strong></p>
 </header>
 
 <main>
   <section id="player" aria-label="Reproductor">
     <canvas id="sea" role="img" aria-label="Barco navegando sobre la onda de la canción, con un iceberg al final"></canvas>
-    <button id="play" type="button" aria-label="Reproducir canción" hidden>▶</button>
+    <button id="play" type="button" aria-label="Reproducir canción" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5v14l11-7z"/><path class="i-pause" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+    </button>
     <span id="clock" hidden></span>
   </section>
 
   <section id="panel">
     <form id="start" data-view="menu">
-      <p>Escucha la canción y escribe el título y el artista antes de chocar con el iceberg. Si te equivocas, te come el tiburón.</p>
+      <p>Escucha la canción y escribe el título y el artista antes de chocar con el iceberg. Si te equivocas, te come el tiburón. Puedes pausar para escribir.</p>
       <label>Tu nombre <input id="name" maxlength="16" required autocomplete="nickname"></label>
       <fieldset><legend>Nivel</legend><div id="levels"></div></fieldset>
-      <button>Zarpar</button>
-      <button type="button" id="show-board" class="quiet">Ver leaderboard</button>
+      <p class="actions"><button>Zarpar</button>
+      <button type="button" id="show-board" class="quiet">Ver leaderboard</button></p>
     </form>
 
     <form id="guess" data-view="round" autocomplete="off">
@@ -36,11 +42,14 @@
     </form>
 
     <div data-view="result">
-      <h2 id="result-head" role="status"></h2>
-      <p id="result-song"></p>
-      <p id="result-points"></p>
-      <button id="next" type="button">Siguiente canción</button>
-      <a id="result-link" target="_blank" rel="noopener">Escuchar en Apple Music</a>
+      <img id="result-cover" alt="" width="180" height="180">
+      <div>
+        <h2 id="result-head" role="status"></h2>
+        <p id="result-song"></p>
+        <p id="result-points"></p>
+        <p class="actions"><button id="next" type="button">Siguiente canción</button>
+        <a id="result-link" target="_blank" rel="noopener">Escuchar en Apple Music</a></p>
+      </div>
     </div>
 
     <div data-view="board">

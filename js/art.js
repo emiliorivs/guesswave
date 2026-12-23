@@ -7,36 +7,42 @@ for (const [name, art] of Object.entries(ART)) {
   images[name].src = art.src;
 }
 
+const INK = '#1b1446';
+
 // Figuras provisionales, centradas en (0,0). El arte real las reemplaza desde config.js.
 const shapes = {
   boat(c) {
-    c.fillStyle = '#b5452c';
-    poly(c, [[-46, -12], [50, -12], [30, 14], [-34, 14]]);
-    c.fillStyle = '#0d2b3a';
-    c.fillRect(-3, -66, 4, 54);
-    c.fillStyle = '#e7b04b';
-    poly(c, [[5, -64], [38, -20], [5, -20]]);
+    fill(c, INK, 'M-4 -78h6v80h-6z');
+    fill(c, '#fff', 'M6 -74Q54 -44 52 -12Q28 -4 6 -8z');
+    fill(c, '#ffc4d6', 'M6 -74Q26 -40 20 -7Q12 -6 6 -8z');
+    fill(c, '#e5322d', 'M-8 -58Q-42 -34 -44 -10Q-26 -5 -8 -9z');
+    fill(c, INK, 'M2 -78L26 -88L2 -96z');
+    fill(c, '#ffd400', 'M-58 -6Q0 8 64 -10Q56 28 28 30H-28Q-52 28 -58 -6z');
+    fill(c, '#f09a00', 'M-55 8Q0 20 59 6Q50 28 28 30H-28Q-49 28 -55 8z');
   },
   iceberg(c) {
-    c.fillStyle = '#a9d3e0';
-    poly(c, [[-50, 40], [-38, -40], [-12, -95], [14, -60], [30, -75], [52, 40]]);
-    c.fillStyle = '#d9eef4';
-    poly(c, [[-38, -40], [-12, -95], [-4, -30]]);
+    fill(c, '#fff', 'M-76 70L-62 -20L-44 -34L-30 -104L-6 -146L14 -108L30 -96L46 -44L64 -26L76 70z');
+    fill(c, '#a9d8fa', 'M-6 -146L14 -108L30 -96L46 -44L64 -26L76 70H14L22 -30L-2 -70z');
+    fill(c, '#6fb4ec', 'M30 -96L46 -44L64 -26L76 70H46L50 -14L30 -44z');
+    fill(c, '#d8eefc', 'M-62 -20L-44 -34L-36 12L-52 70H-76z');
   },
   shark(c) {
-    c.fillStyle = '#56707b';
-    poly(c, [[-70, 10], [-10, -26], [4, -52], [18, -24], [66, -14], [34, 2], [62, 18], [0, 28]]);
-    c.fillStyle = '#fff';
-    poly(c, [[36, 2], [42, -6], [46, 0], [52, -9], [56, -2], [62, -12], [66, -14]]);
-    c.fillStyle = '#0d2b3a';
-    c.fillRect(30, -16, 5, 5);
+    const body = '#46568f';
+    fill(c, body, 'M-84 14L-122 -26Q-114 10 -120 52L-80 26z');
+    fill(c, body, 'M-26 -26Q-20 -62 -44 -76Q8 -66 20 -30z');
+    fill(c, '#8c1220', 'M34 4L88 -18L80 30z');
+    fill(c, body, 'M-96 18C-50 -36 34 -48 92 -20L38 6Q30 14 40 22L-20 34Q-66 34 -96 18z');
+    fill(c, '#fff', 'M-90 20Q-30 22 38 14L82 28Q56 48 6 48Q-56 44 -90 20z');
+    fill(c, '#fff', 'M88 -18l-4 13l-8 -8l-5 12l-8 -7l-5 11l-8 -6zM50 18l8 -10l5 14l8 -9l5 13z');
+    fill(c, body, 'M-14 30Q-22 58 -46 66Q-46 44 -36 28z');
+    fill(c, '#fff', 'M42 -24a7 7 0 1 0 .1 0z');
+    fill(c, INK, 'M44 -21a4 4 0 1 0 .1 0z');
   },
 };
 
-function poly(c, points) {
-  c.beginPath();
-  points.forEach(([x, y]) => c.lineTo(x, y));
-  c.fill();
+function fill(c, color, path) {
+  c.fillStyle = color;
+  c.fill(new Path2D(path));
 }
 
 // seconds = tiempo desde que empezó la animación
